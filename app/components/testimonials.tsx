@@ -55,20 +55,26 @@ export function Testimonials() {
     >
       <div className="container mx-auto px-3 sm:px-6 lg:px-10">
         <div className="mb-8 lg:mb-14 flex flex-col justify-between gap-4 md:flex-row md:items-end text-center sm:text-left">
-          <div className="text-center sm:text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#059669]">
+          <div data-aos="fade-up" className="text-center sm:text-left">
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#059669]">
               Testimonials
             </p>
-            <h2 className="mt-2 text-3xl sm:text-5xl lg:text-6xl font-semibold capitalize tracking-tight text-black">
+            <h2 className="mt-2 text-3xl sm:text-5xl lg:text-6xl font-light capitalize tracking-tight text-black">
               What Our Clients Say
             </h2>
           </div>
-          <p className="hidden sm:block max-w-md text-xs sm:text-sm text-black/60 leading-relaxed md:text-right">
+          <p
+            data-aos="fade-up"
+            data-aos-delay="100"
+            className="hidden sm:block max-w-md text-xs sm:text-sm font-normal text-black/60 leading-relaxed md:text-right"
+          >
             Real client feedback and success stories from brands we have helped launch and scale online.
           </p>
         </div>
 
         <div
+          data-aos="fade-up"
+          data-aos-delay="100"
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
           className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch"
@@ -83,7 +89,7 @@ export function Testimonials() {
             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent pointer-events-none" />
 
             <div className="relative z-10 p-4 sm:p-6 max-w-sm">
-              <span className="inline-block bg-white text-black text-xs sm:text-[13px] font-medium px-3.5 py-2 rounded-lg shadow-sm leading-snug">
+              <span className="inline-block bg-white text-black text-xs sm:text-[13px] font-normal px-3.5 py-2 rounded-lg shadow-sm leading-snug">
                 {current.tagline}
               </span>
             </div>
@@ -96,10 +102,10 @@ export function Testimonials() {
               </blockquote>
 
               <div className="mt-8 sm:mt-10">
-                <h3 className="text-base sm:text-lg font-semibold text-black">
+                <h3 className="text-base sm:text-lg font-medium text-black">
                   {current.name}
                 </h3>
-                <p className="text-xs sm:text-sm text-black/55 mt-0.5">
+                <p className="text-xs sm:text-sm font-normal text-black/55 mt-0.5">
                   {current.role}
                 </p>
               </div>

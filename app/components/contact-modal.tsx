@@ -1,12 +1,19 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { CtaButton } from "@/components/cta-button";
+
+const emptySubscribe = () => () => {};
 
 export function ContactModal() {
   const [isOpen, setIsOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   // Form states
   const [fullName, setFullName] = useState("");
@@ -16,8 +23,6 @@ export function ContactModal() {
   const [details, setDetails] = useState("");
 
   useEffect(() => {
-    setMounted(true);
-
     const handleOpen = () => setIsOpen(true);
     window.addEventListener("open-contact-modal", handleOpen);
 
@@ -74,14 +79,14 @@ export function ContactModal() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-4xl lg:max-w-5xl rounded-xl sm:rounded-2xl bg-white shadow-2xl transition-all max-h-[90vh] flex flex-col lg:grid lg:grid-cols-12 overflow-y-auto border border-neutral-200"
+        className="relative w-full max-w-4xl lg:max-w-5xl rounded-xl sm:rounded-2xl bg-white shadow-2xl transition-all max-h-[90vh] flex flex-col overflow-hidden border border-neutral-200"
       >
-        {/* Close button (Floating top right) */}
+        {/* Close button (Pinned top right) */}
         <button
           type="button"
           onClick={() => setIsOpen(false)}
           aria-label="Close modal"
-          className="absolute right-3.5 top-3.5 text-black! z-30 flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 hover:bg-white/25 text-white transition-colors cursor-pointer shadow-sm border border-white/20 backdrop-blur-md"
+          className="absolute right-3.5 top-3.5 z-30 flex h-8 w-8 items-center justify-center rounded-lg bg-white/15 text-white hover:bg-white/25 border border-white/20 lg:bg-neutral-100 lg:text-neutral-700 lg:hover:bg-neutral-200 lg:border-neutral-200 transition-colors cursor-pointer shadow-sm backdrop-blur-md"
         >
           <svg
             className="w-4 h-4"
@@ -94,11 +99,12 @@ export function ContactModal() {
           </svg>
         </button>
 
-        {/* ========================================================================= */}
-        {/* PANEL 1: CONTACT INFORMATION BOX                                          */}
-        {/* Mobile: 1st (Top) | Desktop / LG: 1st (Left 5 Cols)                       */}
-        {/* ========================================================================= */}
-        <div className="order-1 lg:order-1 lg:col-span-5 w-full shrink-0 bg-gradient-to-br from-neutral-950 via-[#0a1411] to-neutral-950 p-5 sm:p-6 lg:p-8 text-white flex flex-col justify-between relative border-b lg:border-b-0 lg:border-r border-white/10">
+        <div className="flex-1 min-h-0 flex flex-col overflow-y-auto lg:grid lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden">
+          {/* ========================================================================= */}
+          {/* PANEL 1: CONTACT INFORMATION BOX                                          */}
+          {/* Mobile: 1st (Top) | Desktop / LG: 1st (Left 5 Cols)                       */}
+          {/* ========================================================================= */}
+          <div className="order-1 lg:order-1 lg:col-span-5 w-full shrink-0 bg-gradient-to-br from-neutral-950 via-[#0a1411] to-neutral-950 p-5 sm:p-6 lg:p-7 text-white flex flex-col justify-between relative overflow-hidden border-b lg:border-b-0 lg:border-r border-white/10 lg:h-full lg:min-h-0 lg:overflow-y-auto">
           {/* Ambient emerald backlight glow */}
           <div className="pointer-events-none absolute -bottom-12 -left-12 h-64 w-64 rounded-full bg-[#059669]/15 blur-3xl" />
           <div className="pointer-events-none absolute -top-12 -right-12 h-48 w-48 rounded-full bg-[#059669]/10 blur-2xl" />
@@ -115,7 +121,7 @@ export function ContactModal() {
               </div>
 
               {/* Title & Short Clean Subtitle */}
-              <h3 className="mt-7 sm:mt-5 text-xl sm:text-2xl font-bold tracking-tight text-white">
+              <h3 className="mt-7 sm:mt-5 text-xl sm:text-2xl font-normal tracking-tight text-white">
                 Contact Information
               </h3>
               <p className="mt-1.5 text-xs sm:text-sm text-neutral-400 leading-relaxed">
@@ -135,8 +141,8 @@ export function ContactModal() {
                     <i className="fa-brands fa-whatsapp text-base" />
                   </span>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">WhatsApp</span>
-                    <span className="font-medium text-white truncate">+91 94955 47850</span>
+                    <span className="text-[10px] font-medium uppercase tracking-wider text-neutral-400">WhatsApp</span>
+                    <span className="font-normal text-white truncate">+91 94955 47850</span>
                   </div>
                 </a>
 
@@ -151,8 +157,8 @@ export function ContactModal() {
                     </svg>
                   </span>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Phone</span>
-                    <span className="font-medium text-white truncate">+91 94955 47850</span>
+                    <span className="text-[10px] font-medium uppercase tracking-wider text-neutral-400">Phone</span>
+                    <span className="font-normal text-white truncate">+91 94955 47850</span>
                   </div>
                 </a>
 
@@ -168,8 +174,8 @@ export function ContactModal() {
                     </svg>
                   </span>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Email</span>
-                    <span className="font-medium text-white truncate">zywebsstudio@gmail.com</span>
+                    <span className="text-[10px] font-medium uppercase tracking-wider text-neutral-400">Email</span>
+                    <span className="font-normal text-white truncate">zywebsstudio@gmail.com</span>
                   </div>
                 </a>
 
@@ -184,8 +190,8 @@ export function ContactModal() {
                     <i className="fa-brands fa-instagram text-base" />
                   </span>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Instagram</span>
-                    <span className="font-medium text-white truncate">@zywebs.online</span>
+                    <span className="text-[10px] font-medium uppercase tracking-wider text-neutral-400">Instagram</span>
+                    <span className="font-normal text-white truncate">@zywebs.online</span>
                   </div>
                 </a>
 
@@ -203,8 +209,8 @@ export function ContactModal() {
                     </svg>
                   </span>
                   <div className="flex flex-col min-w-0">
-                    <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">Location</span>
-                    <span className="font-medium text-white truncate">Thrissur, Kerala, India</span>
+                    <span className="text-[10px] font-medium uppercase tracking-wider text-neutral-400">Location</span>
+                    <span className="font-normal text-white truncate">Thrissur, Kerala, India</span>
                   </div>
                 </a>
               </div>
@@ -222,13 +228,13 @@ export function ContactModal() {
         {/* PANEL 2: PROJECT INQUIRY FORM                                             */}
         {/* Mobile: 2nd (Bottom) | Desktop / LG: 2nd (Right 7 Cols)                   */}
         {/* ========================================================================= */}
-        <div className="order-2 lg:order-2 lg:col-span-7 w-full shrink-0 bg-white p-5 sm:p-6 lg:p-10 text-neutral-900 flex flex-col justify-between relative">
+        <div className="order-2 lg:order-2 lg:col-span-7 w-full shrink-0 bg-white p-5 sm:p-6 lg:p-8 text-neutral-900 flex flex-col justify-between relative lg:h-full lg:min-h-0 lg:overflow-y-auto">
           {submitted ? (
             <div className="flex flex-col items-center justify-center py-16 text-center my-auto">
               <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-[#059669]/10 text-[#059669] text-3xl">
                 ✓
               </div>
-              <h3 className="mt-4 text-2xl font-bold text-neutral-900">
+              <h3 className="mt-4 text-2xl font-normal text-neutral-900">
                 Inquiry Sent!
               </h3>
               <p className="mt-2 text-sm text-neutral-600 max-w-xs">
@@ -238,12 +244,12 @@ export function ContactModal() {
           ) : (
             <div>
               {/* Eyebrow Badge */}
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#059669]/30 bg-[#059669]/10 px-3 py-1 text-[11px] font-semibold text-[#059669]">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#059669]/30 bg-[#059669]/10 px-3 py-1 text-[11px] font-medium text-[#059669]">
                 <span>Get In Touch</span>
               </div>
 
               {/* Form Title & Subtitle */}
-              <h2 className="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-neutral-950">
+              <h2 className="mt-2.5 text-2xl sm:text-3xl font-light tracking-tight text-neutral-950">
                 Start Your Project
               </h2>
               <p className="mt-1 text-xs sm:text-sm text-neutral-500">
@@ -251,10 +257,10 @@ export function ContactModal() {
               </p>
 
               {/* Form */}
-              <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-3.5 sm:gap-4">
+              <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-3 sm:gap-3.5">
                 {/* Full Name */}
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                  <label className="block text-[11px] font-medium uppercase tracking-wider text-neutral-700 mb-1">
                     Full Name *
                   </label>
                   <input
@@ -263,14 +269,14 @@ export function ContactModal() {
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="John Doe"
-                    className="w-full rounded-lg border border-neutral-200 bg-neutral-50/70 px-4 py-2.5 sm:py-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:border-[#059669] focus:ring-1 focus:ring-[#059669] focus:outline-none transition-all"
+                    className="w-full rounded-lg border border-neutral-200 bg-neutral-50/70 px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:border-[#059669] focus:ring-1 focus:ring-[#059669] focus:outline-none transition-all"
                   />
                 </div>
 
                 {/* Phone & Email Row */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                    <label className="block text-[11px] font-medium uppercase tracking-wider text-neutral-700 mb-1">
                       Phone / WhatsApp *
                     </label>
                     <input
@@ -279,12 +285,12 @@ export function ContactModal() {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="w-full rounded-lg border border-neutral-200 bg-neutral-50/70 px-4 py-2.5 sm:py-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:border-[#059669] focus:ring-1 focus:ring-[#059669] focus:outline-none transition-all"
+                      className="w-full rounded-lg border border-neutral-200 bg-neutral-50/70 px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:border-[#059669] focus:ring-1 focus:ring-[#059669] focus:outline-none transition-all"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                    <label className="block text-[11px] font-medium uppercase tracking-wider text-neutral-700 mb-1">
                       Email Address
                     </label>
                     <input
@@ -292,20 +298,20 @@ export function ContactModal() {
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="john@example.com"
-                      className="w-full rounded-lg border border-neutral-200 bg-neutral-50/70 px-4 py-2.5 sm:py-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:border-[#059669] focus:ring-1 focus:ring-[#059669] focus:outline-none transition-all"
+                      className="w-full rounded-lg border border-neutral-200 bg-neutral-50/70 px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:border-[#059669] focus:ring-1 focus:ring-[#059669] focus:outline-none transition-all"
                     />
                   </div>
                 </div>
 
                 {/* Service Required Dropdown */}
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                  <label className="block text-[11px] font-medium uppercase tracking-wider text-neutral-700 mb-1">
                     Service Required
                   </label>
                   <select
                     value={service}
                     onChange={(e) => setService(e.target.value)}
-                    className="w-full rounded-lg border border-neutral-200 bg-neutral-50/70 px-4 py-2.5 sm:py-3 text-sm text-neutral-900 focus:bg-white focus:border-[#059669] focus:ring-1 focus:ring-[#059669] focus:outline-none transition-all cursor-pointer"
+                    className="w-full rounded-lg border border-neutral-200 bg-neutral-50/70 px-4 py-2.5 text-sm text-neutral-900 focus:bg-white focus:border-[#059669] focus:ring-1 focus:ring-[#059669] focus:outline-none transition-all cursor-pointer"
                   >
                     <option value="Custom Business Website">Custom Business Website</option>
                     <option value="E-Commerce Store">E-Commerce Store</option>
@@ -317,7 +323,7 @@ export function ContactModal() {
 
                 {/* Project Details Textarea */}
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-neutral-700 mb-1">
+                  <label className="block text-[11px] font-medium uppercase tracking-wider text-neutral-700 mb-1">
                     Project Details & Goals
                   </label>
                   <textarea
@@ -325,48 +331,17 @@ export function ContactModal() {
                     value={details}
                     onChange={(e) => setDetails(e.target.value)}
                     placeholder="Describe your business, required features, or target timeline..."
-                    className="w-full rounded-lg border border-neutral-200 bg-neutral-50/70 px-4 py-2.5 sm:py-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:border-[#059669] focus:ring-1 focus:ring-[#059669] focus:outline-none transition-all resize-none"
+                    className="w-full rounded-lg border border-neutral-200 bg-neutral-50/70 px-4 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:bg-white focus:border-[#059669] focus:ring-1 focus:ring-[#059669] focus:outline-none transition-all resize-none"
                   />
                 </div>
 
-                {/* Signature Brand CTA Button with 45-degree arrow */}
-                <button
-                  type="submit"
-                  className="group mt-2 w-full inline-flex items-center justify-center gap-3 rounded-lg bg-[#059669] pl-6 pr-2.5 py-3 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#047857] hover:shadow-xl hover:shadow-[#059669]/25 active:scale-95 cursor-pointer shadow-lg shadow-[#059669]/20"
-                >
-                  <span>Submit Inquiry</span>
-                  <span className="relative flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white text-black transition-transform duration-300 group-hover:scale-105">
-                    <svg
-                      className="h-3 w-3 transition-transform duration-300 ease-out group-hover:translate-x-4 group-hover:-translate-y-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"
-                      />
-                    </svg>
-                    <svg
-                      className="absolute h-3 w-3 -translate-x-4 translate-y-4 transition-transform duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="2.5"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"
-                      />
-                    </svg>
-                  </span>
-                </button>
+                <CtaButton type="submit" fullWidth className="mt-1">
+                  Submit Inquiry
+                </CtaButton>
               </form>
             </div>
           )}
+        </div>
         </div>
       </div>
     </div>

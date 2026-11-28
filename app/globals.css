@@ -8,7 +8,6 @@
   --color-background: #ffffff;
   --color-foreground: #000000;
   --color-accent: #059669;
-  --color-test: #059669;
   --color-muted: #808080;
 
   /* UI colors */
@@ -70,4 +69,35 @@ body {
 
 .animate-border-beam {
   animation: borderRotate 6s linear infinite;
+}
+
+/* Lightweight Scroll Reveal (AOS-style, GPU-composited) */
+html.aos-ready [data-aos] {
+  opacity: 0;
+  transition-property: opacity, transform;
+  transition-duration: 500ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+html.aos-ready [data-aos="fade-up"] {
+  transform: translate3d(0, 14px, 0);
+}
+
+html.aos-ready [data-aos="fade-in"] {
+  transform: none;
+}
+
+html.aos-ready [data-aos].aos-animate {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.aos-ready [data-aos] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
 }

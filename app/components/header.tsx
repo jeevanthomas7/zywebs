@@ -1,27 +1,57 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import Link from "next/link";
+import { CtaButton } from "@/components/cta-button";
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
+  const lastScrollY = useRef(0);
 
   useEffect(() => {
     let ticking = false;
+    lastScrollY.current = Math.max(0, window.scrollY);
+
+    const updateHeaderState = () => {
+      const currentY = Math.max(0, window.scrollY);
+      const prevY = lastScrollY.current;
+      const delta = currentY - prevY;
+
+      setIsScrolled(currentY > 20);
+
+      if (currentY <= 20) {
+        setIsVisible(true);
+        lastScrollY.current = currentY;
+      } else if (Math.abs(delta) >= 4) {
+        if (delta > 0 && currentY > 64) {
+          setIsVisible(false);
+        } else if (delta < 0) {
+          setIsVisible(true);
+        }
+        lastScrollY.current = currentY;
+      }
+    };
 
     const handleScroll = () => {
       if (!ticking) {
         window.requestAnimationFrame(() => {
-          setIsScrolled(window.scrollY > 20);
+          updateHeaderState();
           ticking = false;
         });
         ticking = true;
       }
     };
 
-    handleScroll();
+    const initFrame = window.requestAnimationFrame(updateHeaderState);
     window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    window.addEventListener("resize", handleScroll, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(initFrame);
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, []);
 
   const openContact = (e: React.MouseEvent) => {
@@ -31,9 +61,15 @@ export function Header() {
     }
   };
 
+  const showHeader = isVisible || menuOpen;
+
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 w-full border-none transition-[background-color,backdrop-filter,padding,box-shadow] duration-300 ease-out ${
+      className={`fixed top-0 left-0 right-0 z-50 w-full border-none transition-[transform,opacity,background-color,backdrop-filter,padding,box-shadow] duration-300 ease-out ${
+        showHeader
+          ? "translate-y-0 opacity-100 pointer-events-auto"
+          : "-translate-y-full opacity-0 pointer-events-none"
+      } ${
         isScrolled
           ? "bg-white/90 backdrop-blur-md shadow-[0_4px_30px_rgba(0,0,0,0.06)] py-3 sm:py-3"
           : "bg-transparent py-4.5 sm:py-4"
@@ -42,12 +78,8 @@ export function Header() {
       <div className="w-full px-4 sm:px-6 lg:px-12 flex items-center justify-between">
         {/* Left: Logo */}
         <div className="flex items-center">
-          <a
+          <Link
             href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              window.location.href = "/";
-            }}
             className="flex items-center gap-2 transition-opacity hover:opacity-90 py-0.5 cursor-pointer"
           >
             <img
@@ -55,21 +87,17 @@ export function Header() {
               alt="ZYWEBS"
               className="h-5.5 sm:h-6.5 w-auto object-contain transition-all duration-300"
             />
-          </a>
+          </Link>
         </div>
 
         {/* Center: Desktop Navigation Menu */}
-        <nav className="hidden md:flex items-center gap-8 lg:gap-11 text-xs sm:text-[15px] font-medium text-neutral-800 tracking-wider">
-          <a
+        <nav className="hidden md:flex items-center gap-8 lg:gap-11 text-xs sm:text-[15px] font-normal text-neutral-800 tracking-wider">
+          <Link
             href="/"
-            onClick={(e) => {
-              e.preventDefault();
-              window.location.href = "/";
-            }}
-            className=" font-semibold transition-colors duration-200"
+            className="font-medium transition-colors duration-200 hover:text-[#059669]"
           >
             Home
-          </a>
+          </Link>
           <a
             href="#services"
             className="transition-colors duration-200 hover:text-[#059669]"
@@ -96,43 +124,11 @@ export function Header() {
           </a>
         </nav>
 
-        {/* Right: Contact Us Button (Exact Hero design with brand green bg & white arrow badge) */}
+        {/* Right: Contact Us Button */}
         <div className="hidden md:flex items-center">
-          <button
-            type="button"
-            onClick={openContact}
-            className="group inline-flex items-center gap-3 rounded-lg bg-[#059669] pl-5 pr-2 py-2 text-xs sm:text-sm font-semibold text-white transition-all duration-300 hover:bg-[#047857] hover:shadow-xl hover:shadow-[#059669]/25 active:scale-95 cursor-pointer shadow-md shadow-[#059669]/15"
-          >
-            <span>Contact Us</span>
-            <span className="relative flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white text-black transition-transform duration-300 group-hover:scale-105">
-              <svg
-                className="h-3 w-3 transition-transform duration-300 ease-out group-hover:translate-x-4 group-hover:-translate-y-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2.5"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"
-                />
-              </svg>
-              <svg
-                className="absolute h-3 w-3 -translate-x-4 translate-y-4 transition-transform duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2.5"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"
-                />
-              </svg>
-            </span>
-          </button>
+          <CtaButton onClick={openContact} size="sm">
+            Contact Us
+          </CtaButton>
         </div>
 
         {/* Mobile Right: Menu Icon Button */}
@@ -176,18 +172,14 @@ export function Header() {
       {menuOpen && (
         <div className="md:hidden w-full px-4 pt-3 pb-5">
           <div className="w-full rounded-2xl border border-black/10 bg-white/95 p-5 shadow-2xl backdrop-blur-2xl">
-            <div className="flex flex-col gap-3.5 text-sm font-medium text-neutral-800">
-              <a
+            <div className="flex flex-col gap-3.5 text-sm font-normal text-neutral-800">
+              <Link
                 href="/"
-                onClick={(e) => {
-                  e.preventDefault();
-                  setMenuOpen(false);
-                  window.location.href = "/";
-                }}
-                className="py-1 text-[#059669] font-semibold transition-colors"
+                onClick={() => setMenuOpen(false)}
+                className="py-1 text-[#059669] font-medium transition-colors"
               >
                 Home
-              </a>
+              </Link>
               <a
                 href="#services"
                 onClick={() => setMenuOpen(false)}
@@ -218,44 +210,17 @@ export function Header() {
               </a>
 
               {/* Mobile Contact Us Button */}
-              <button
-                type="button"
+              <CtaButton
                 onClick={(e) => {
                   setMenuOpen(false);
                   openContact(e);
                 }}
-                className="group mt-2 flex w-full items-center justify-center gap-3 rounded-lg bg-[#059669] py-2.5 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#047857] shadow-md shadow-[#059669]/20 cursor-pointer"
+                size="sm"
+                fullWidth
+                className="mt-2"
               >
-                <span>Contact Us</span>
-                <span className="relative flex h-6 w-6 shrink-0 items-center justify-center overflow-hidden rounded-md bg-white text-black transition-transform duration-300 group-hover:scale-105">
-                  <svg
-                    className="h-3 w-3 transition-transform duration-300 ease-out group-hover:translate-x-4 group-hover:-translate-y-4"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"
-                    />
-                  </svg>
-                  <svg
-                    className="absolute h-3 w-3 -translate-x-4 translate-y-4 transition-transform duration-300 ease-out group-hover:translate-x-0 group-hover:translate-y-0"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"
-                    />
-                  </svg>
-                </span>
-              </button>
+                Contact Us
+              </CtaButton>
             </div>
           </div>
         </div>

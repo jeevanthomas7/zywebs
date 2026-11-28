@@ -39,10 +39,10 @@ export function Blog() {
         {/* Section Header */}
         <div className="mb-8 lg:mb-14 flex flex-col justify-between gap-4 md:flex-row md:items-end text-center sm:text-left">
           <div className="text-center sm:text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#059669]">
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#059669]">
               Blog
             </p>
-            <h2 className="mt-2 text-3xl sm:text-5xl lg:text-6xl font-semibold capitalize tracking-tight text-black">
+            <h2 className="mt-2 text-3xl sm:text-5xl lg:text-6xl font-light capitalize tracking-tight text-black">
               Latest Articles
             </h2>
           </div>
@@ -70,16 +70,16 @@ export function Blog() {
 
               {/* Meta Row: Category Badge & Date */}
               <div className="mt-4 sm:mt-5 flex items-center justify-between gap-3">
-                <span className="rounded-lg border border-black/10 bg-black/[0.03] px-2.5 py-1 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-black/75 transition-colors duration-200 group-hover:border-[#059669] group-hover:bg-[#059669]/10 group-hover:text-[#059669]">
+                <span className="rounded-lg border border-black/10 bg-black/[0.03] px-2.5 py-1 text-[11px] sm:text-xs font-medium uppercase tracking-wider text-black/75 transition-colors duration-200 group-hover:border-[#059669] group-hover:bg-[#059669]/10 group-hover:text-[#059669]">
                   {item.category}
                 </span>
-                <span className="text-xs font-medium text-black/45">
+                <span className="text-xs font-normal text-black/45">
                   {item.date}
                 </span>
               </div>
 
               {/* Title */}
-              <h3 className="mt-3 text-base sm:text-lg lg:text-xl font-semibold tracking-tight text-black transition-colors duration-200 group-hover:text-[#059669] leading-snug line-clamp-2">
+              <h3 className="mt-3 text-base sm:text-lg lg:text-xl font-normal tracking-tight text-black transition-colors duration-200 group-hover:text-[#059669] leading-snug line-clamp-2">
                 {item.title}
               </h3>
 

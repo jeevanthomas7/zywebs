@@ -50,12 +50,6 @@ export function Faq() {
     );
   };
 
-  const handleContactClick = () => {
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("open-contact-modal"));
-    }
-  };
-
   return (
     <section
       id="faq"
@@ -64,16 +58,20 @@ export function Faq() {
       <div className="container mx-auto px-3 sm:px-6 lg:px-10">
         {/* Section Header: Subheading & Heading on Left, Paragraph Description on Right */}
         <div className="mb-8 lg:mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end text-center sm:text-left">
-          <div className="text-center sm:text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#059669]">
+          <div data-aos="fade-up" className="text-center sm:text-left">
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#059669]">
               FAQ
             </p>
-            <h2 className="mt-2 text-3xl sm:text-5xl lg:text-6xl font-semibold capitalize tracking-tight text-black">
+            <h2 className="mt-2 text-3xl sm:text-5xl lg:text-6xl font-light capitalize tracking-tight text-black">
               Frequently Asked Questions
             </h2>
           </div>
 
-          <p className="hidden sm:block max-w-md text-xs sm:text-sm text-black/60 leading-relaxed md:text-right">
+          <p
+            data-aos="fade-up"
+            data-aos-delay="100"
+            className="hidden sm:block max-w-md text-xs sm:text-sm font-normal text-black/60 leading-relaxed md:text-right"
+          >
             Everything you need to know about our design, engineering process,
             timelines, and post-launch maintenance.
           </p>
@@ -87,6 +85,8 @@ export function Faq() {
             return (
               <div
                 key={faq.id}
+                data-aos="fade-up"
+                data-aos-delay={String((index % 2) * 80)}
                 className={`group rounded-xl sm:rounded-2xl border transition-all duration-300 p-5 sm:p-7 ${
                   isOpen
                     ? "bg-gradient-to-b from-white via-[#fcfdfa] to-[#edf4e8] border-[#059669] shadow-lg shadow-[#059669]/10 ring-1 ring-[#059669]/20"
@@ -101,7 +101,7 @@ export function Faq() {
                 >
                   <div className="flex items-start gap-3 sm:gap-4">
                     <span
-                      className={`text-xs font-mono font-bold tracking-wider px-2 py-0.5 rounded-lg border mt-0.5 shrink-0 transition-colors ${
+                      className={`text-xs font-mono font-medium tracking-wider px-2 py-0.5 rounded-lg border mt-0.5 shrink-0 transition-colors ${
                         isOpen
                           ? "bg-[#059669]/15 border-[#059669] text-[#059669]"
                           : "bg-gradient-to-br from-white via-white to-[#edf3e8] border-black/10 text-black/60 group-hover:border-[#059669]/40"
@@ -109,7 +109,7 @@ export function Faq() {
                     >
                       {faq.id}
                     </span>
-                    <h3 className="text-base sm:text-lg font-semibold text-black tracking-tight leading-snug group-hover:text-[#059669] transition-colors">
+                    <h3 className="text-base sm:text-lg font-normal text-black tracking-tight leading-snug group-hover:text-[#059669] transition-colors">
                       {faq.question}
                     </h3>
                   </div>

@@ -4,7 +4,6 @@ import React from "react";
 
 export function FloatingContact() {
   const phoneNumber = "+919495547850";
-  const displayPhone = "+91 94955 47850";
   const whatsappMessage = encodeURIComponent(
     "Hi ZYWEBS, I'd like to get in touch about a web design/development project."
   );

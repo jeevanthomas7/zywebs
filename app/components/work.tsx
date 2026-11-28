@@ -1,17 +1,19 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperType } from "swiper";
 import "swiper/css";
 
-export function Work() {
-  const [mounted, setMounted] = useState(false);
-  const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
+const emptySubscribe = () => () => {};
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+export function Work() {
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  const [swiperInstance, setSwiperInstance] = useState<SwiperType | null>(null);
 
   const projects = [
     {
@@ -41,16 +43,20 @@ export function Work() {
     >
       <div className="container mx-auto px-3 sm:px-6 lg:px-10">
         <div className="mb-8 lg:mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end text-center sm:text-left">
-          <div className="text-center sm:text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#059669]">
+          <div data-aos="fade-up" className="text-center sm:text-left">
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#059669]">
               Our Portfolio
             </p>
-            <h2 className="mt-2 text-3xl sm:text-5xl lg:text-6xl font-semibold capitalize tracking-tight text-black">
+            <h2 className="mt-2 text-4xl sm:text-5xl lg:text-6xl font-light capitalize tracking-tight text-black">
               Latest Works
             </h2>
           </div>
 
-          <div className="hidden sm:flex items-center gap-2.5">
+          <div
+            data-aos="fade-up"
+            data-aos-delay="100"
+            className="hidden sm:flex items-center gap-2.5"
+          >
             <button
               type="button"
               onClick={() => swiperInstance?.slidePrev()}
@@ -94,7 +100,7 @@ export function Work() {
           </div>
         </div>
 
-        <div>
+        <div data-aos="fade-up" data-aos-delay="100">
           {mounted ? (
             <Swiper
               onSwiper={setSwiperInstance}
@@ -138,7 +144,7 @@ export function Work() {
                         {item.tags.map((tag, tIdx) => (
                           <span
                             key={tIdx}
-                            className="text-[11px] font-medium text-black/60 border border-black/15 bg-black/[0.02] px-2.5 py-0.5 rounded-md"
+                            className="text-[11px] font-normal text-black/60 border border-black/15 bg-black/[0.02] px-2.5 py-0.5 rounded-md"
                           >
                             {tag}
                           </span>
@@ -146,7 +152,7 @@ export function Work() {
                       </div>
 
                       <div className="flex items-center justify-between gap-3">
-                        <h3 className="text-base sm:text-xl lg:text-2xl font-semibold text-black tracking-tight truncate group-hover:text-[#059669] transition-colors min-w-0 pr-1">
+                        <h3 className="text-base sm:text-xl lg:text-2xl font-normal text-black tracking-tight truncate group-hover:text-[#059669] transition-colors min-w-0 pr-1">
                           <a
                             href={item.url}
                             target="_blank"
@@ -161,7 +167,7 @@ export function Work() {
                             href={item.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs sm:text-sm font-semibold text-black underline underline-offset-4 decoration-[#059669] hover:text-[#059669] transition-colors"
+                            className="text-xs sm:text-sm font-medium text-black underline underline-offset-4 decoration-[#059669] hover:text-[#059669] transition-colors"
                           >
                             Visit site
                           </a>
@@ -200,7 +206,7 @@ export function Work() {
                       ))}
                     </div>
                     <div className="flex items-center justify-between gap-3">
-                      <h3 className="text-xl font-medium text-black truncate">
+                      <h3 className="text-xl font-normal text-black truncate">
                         <a
                           href={item.url}
                           target="_blank"
@@ -214,7 +220,7 @@ export function Work() {
                           href={item.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs sm:text-sm font-semibold text-black underline underline-offset-4 decoration-[#059669] hover:text-[#059669] transition-colors"
+                          className="text-xs sm:text-sm font-medium text-black underline underline-offset-4 decoration-[#059669] hover:text-[#059669] transition-colors"
                         >
                           Visit site
                         </a>

@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useSyncExternalStore } from "react";
+
+const emptySubscribe = () => () => {};
 
 export function Footer() {
-  const [currentYear, setCurrentYear] = useState(2025);
+  const currentYear = useSyncExternalStore(
+    emptySubscribe,
+    () => new Date().getFullYear(),
+    () => 2026
+  );
   const [glowX, setGlowX] = useState(50);
   const [glowing, setGlowing] = useState(false);
-
-  useEffect(() => {
-    setCurrentYear(new Date().getFullYear());
-  }, []);
 
   const moveGlow = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.pointerType !== "mouse") return;
@@ -43,7 +45,7 @@ export function Footer() {
           </h2>
         </div>
 
-        <div className="mt-4 sm:mt-6 pt-5 sm:pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 text-center sm:text-left">
+        <div className="mt-4 sm:mt-6 pt-5 sm:pt-6 border-t border-white/20 flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-6 text-center sm:text-left">
           <div className="flex items-center hidden sm:flex">
             <a href="#" className="inline-block group/logo">
               <img
@@ -93,24 +95,15 @@ export function Footer() {
               <i className="fa-regular fa-envelope" />
             </a>
 
+           
             <a
-              href="https://linkedin.com"
+              href="https://youtube.com"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label="LinkedIn"
+              aria-label="YouTube"
               className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 border border-white/10 text-xs sm:text-sm transition-all duration-200 hover:border-[#059669] hover:text-[#059669] hover:bg-[#059669]/10"
             >
-              <i className="fa-brands fa-linkedin-in" />
-            </a>
-
-            <a
-              href="https://x.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="X (Twitter)"
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/5 border border-white/10 text-xs sm:text-sm transition-all duration-200 hover:border-[#059669] hover:text-[#059669] hover:bg-[#059669]/10"
-            >
-              <i className="fa-brands fa-x-twitter" />
+              <i className="fa-brands fa-youtube" />
             </a>
           </div>
 

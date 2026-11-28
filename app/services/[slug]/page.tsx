@@ -112,12 +112,24 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${service.name} | ZYWEBS`,
-    description: service.tagline,
+    title: service.name,
+    description: `${service.tagline} Offered by ZYWEBS (ZY Web / ZY Webs) web design & development studio.`,
+    keywords: [
+      "ZYWEBS",
+      "zywebs",
+      "zy web",
+      "zy webs",
+      service.name,
+      service.category,
+      "Web Development Studio",
+      "Custom Websites",
+    ],
     alternates: {
       canonical: `/services/${slug}`,
     },
     openGraph: {
+      type: "website",
+      siteName: "ZYWEBS",
       title: `${service.name} | ZYWEBS`,
       description: service.tagline,
       url: `https://zywebs.online/services/${slug}`,
