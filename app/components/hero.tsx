@@ -418,7 +418,7 @@ export function Hero() {
         </div>
 
         {/* Static Hero Headline */}
-        <h1 className="w-full max-w-[700px] text-[clamp(2.1rem,4.8vw,4.5rem)] font-light leading-[1.15] tracking-tight text-neutral-900 px-1 sm:px-0">
+        <h1 className="w-full max-w-[700px] text-[clamp(2.4rem,5.5vw,4.9rem)] font-light leading-[1.15] tracking-tight text-neutral-900 px-1 sm:px-0">
           {HERO_HEADLINE}
         </h1>
 
