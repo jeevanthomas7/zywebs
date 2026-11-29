@@ -43,7 +43,7 @@ export function Work() {
     >
       <div className="container mx-auto px-3 sm:px-6 lg:px-10">
         <div className="mb-8 lg:mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end text-center sm:text-left">
-          <div data-aos="fade-up" className="text-center sm:text-left">
+          <div className="text-center sm:text-left">
             <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#059669]">
               Our Portfolio
             </p>
@@ -52,11 +52,7 @@ export function Work() {
             </h2>
           </div>
 
-          <div
-            data-aos="fade-up"
-            data-aos-delay="100"
-            className="hidden sm:flex items-center gap-2.5"
-          >
+          <div className="hidden sm:flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => swiperInstance?.slidePrev()}
@@ -100,7 +96,7 @@ export function Work() {
           </div>
         </div>
 
-        <div data-aos="fade-up" data-aos-delay="100">
+        <div>
           {mounted ? (
             <Swiper
               onSwiper={setSwiperInstance}

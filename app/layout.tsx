@@ -5,7 +5,6 @@ import { Footer } from "@/components/footer";
 import { FloatingContact } from "@/components/floating-contact";
 import { ContactModal } from "@/components/contact-modal";
 import { SmoothScroll } from "@/components/smooth-scroll";
-import { ScrollReveal } from "@/components/scroll-reveal";
 import "lenis/dist/lenis.css";
 import "./globals.css";
 
@@ -165,7 +164,6 @@ export default function RootLayout({
       </head>
       <body className={`${roboto.variable} font-sans antialiased bg-[#0c1412]`}>
         <SmoothScroll />
-        <ScrollReveal />
         <Header />
         <div className="relative z-10 min-h-screen">
           {children}

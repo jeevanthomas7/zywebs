@@ -129,10 +129,7 @@ export function About() {
     >
       <div className="container mx-auto px-3 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div
-            data-aos="fade-up"
-            className="order-1 lg:order-1 sm:col-span-6 flex flex-col"
-          >
+          <div className="order-1 lg:order-1 sm:col-span-6 flex flex-col">
             <div className="text-center sm:text-left">
               <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#059669]">
                 About Us
@@ -169,11 +166,7 @@ export function About() {
             </div>
           </div>
 
-          <div
-            data-aos="fade-up"
-            data-aos-delay="100"
-            className="order-1 lg:order-2 sm:col-span-6 items-center justify-center relative"
-          >
+          <div className="order-1 lg:order-2 sm:col-span-6 items-center justify-center relative">
             <div
               ref={imageRef}
               className="w-full max-w-3xl flex items-center justify-center transition-transform duration-75 ease-out will-change-transform"
@@ -197,8 +190,6 @@ export function About() {
             return (
               <div
                 key={stat.label}
-                data-aos="fade-up"
-                data-aos-delay={String(index * 70)}
                 className={`rounded-md sm:rounded-2xl border border-black/10 bg-black/[0.02] p-3 sm:p-5 lg:p-6 transition-all duration-300 hover:border-[#059669]/40 hover:bg-[#059669]/[0.02] flex flex-col justify-between ${
                   isCommitment ? "hidden sm:flex" : "flex"
                 }`}

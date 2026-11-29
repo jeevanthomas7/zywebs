@@ -180,7 +180,7 @@ export default function ServiceDetailClient({ service }: { service: ServiceData 
 
       <section className="w-full pt-12 sm:pt-16 lg:pt-22 pb-10 sm:pb-16">
         <div className="container mx-auto px-3 sm:px-6 lg:px-10">
-          <div data-aos="fade-up" className="max-w-5xl mx-auto text-center">
+          <div className="max-w-5xl mx-auto text-center">
             <span className="inline-block text-xs font-medium uppercase tracking-[0.25em] text-[#059669] mb-4 sm:mb-6">
               Overview & Philosophy
             </span>
@@ -216,8 +216,6 @@ export default function ServiceDetailClient({ service }: { service: ServiceData 
         <div className="container mx-auto px-3 sm:px-6 lg:px-10">
           <div
             ref={imageContainerRef}
-            data-aos="fade-up"
-            data-aos-delay="100"
             className="relative aspect-[16/10] sm:aspect-[18/10] lg:aspect-[21/10] w-full overflow-hidden rounded-xl sm:rounded-2xl lg:rounded-3xl border border-black/10 bg-[#f4f4f5] shadow-2xl"
           >
             <img
@@ -233,11 +231,7 @@ export default function ServiceDetailClient({ service }: { service: ServiceData 
       </section>
 
       <section className="w-full pt-12 sm:pt-16 pb-6 text-center">
-        <div
-          data-aos="fade-up"
-          data-aos-delay="80"
-          className="container mx-auto px-3 sm:px-6 lg:px-10 flex flex-wrap items-center justify-center gap-3 sm:gap-4"
-        >
+        <div className="container mx-auto px-3 sm:px-6 lg:px-10 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           <CtaButton onClick={handleOpenContact}>Start a Project</CtaButton>
 
           <CtaButton href="/#services" variant="secondary">

@@ -305,7 +305,7 @@ export function Hero() {
       if (!reducedMotion) {
         uniforms.uTime.value += delta;
         if (!dragging) {
-          targetRotation.y += delta * (mobile ? 0.1 : 0.1);
+          targetRotation.y += delta * (mobile ? 0.20 : 0.15);
         }
 
         const easing = 1 - Math.exp(-delta * 7);

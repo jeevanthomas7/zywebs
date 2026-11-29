@@ -203,10 +203,7 @@ export function WhatYouGet() {
     >
       <div className="container mx-auto px-3 sm:px-6 lg:px-10">
         {/* Section Header: Subheading, 1-Line Capitalized Heading, Underline Accent */}
-        <div
-          data-aos="fade-up"
-          className="mx-auto mb-8 lg:mb-14 max-w-2xl text-center"
-        >
+        <div className="mx-auto mb-8 lg:mb-14 max-w-2xl text-center">
           <span className="text-xs font-medium uppercase tracking-[0.25em] text-[#059669]">
             Deliverables
           </span>
@@ -217,11 +214,7 @@ export function WhatYouGet() {
         </div>
 
         {/* 3D Coverflow Feature Cards Slider (Non-clickable cards with autoplay & smooth drag) */}
-        <div
-          data-aos="fade-up"
-          data-aos-delay="100"
-          className="w-full !overflow-visible py-4 sm:py-6"
-        >
+        <div className="w-full !overflow-visible py-4 sm:py-6">
           {mounted && (
             <Swiper
               modules={[EffectCoverflow, Autoplay]}
@@ -286,11 +279,7 @@ export function WhatYouGet() {
         </div>
 
         {/* Bottom CTA Button */}
-        <div
-          data-aos="fade-up"
-          data-aos-delay="120"
-          className="mt-10 flex justify-center text-center lg:mt-14"
-        >
+        <div className="mt-10 flex justify-center text-center lg:mt-14">
           <CtaButton onClick={handleContactClick}>Start a Project</CtaButton>
         </div>
       </div>

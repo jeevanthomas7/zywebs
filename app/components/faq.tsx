@@ -58,7 +58,7 @@ export function Faq() {
       <div className="container mx-auto px-3 sm:px-6 lg:px-10">
         {/* Section Header: Subheading & Heading on Left, Paragraph Description on Right */}
         <div className="mb-8 lg:mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end text-center sm:text-left">
-          <div data-aos="fade-up" className="text-center sm:text-left">
+          <div className="text-center sm:text-left">
             <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#059669]">
               FAQ
             </p>
@@ -67,11 +67,7 @@ export function Faq() {
             </h2>
           </div>
 
-          <p
-            data-aos="fade-up"
-            data-aos-delay="100"
-            className="hidden sm:block max-w-md text-xs sm:text-sm font-normal text-black/60 leading-relaxed md:text-right"
-          >
+          <p className="hidden sm:block max-w-md text-xs sm:text-sm font-normal text-black/60 leading-relaxed md:text-right">
             Everything you need to know about our design, engineering process,
             timelines, and post-launch maintenance.
           </p>
@@ -85,9 +81,7 @@ export function Faq() {
             return (
               <div
                 key={faq.id}
-                data-aos="fade-up"
-                data-aos-delay={String((index % 2) * 80)}
-                className={`group rounded-xl sm:rounded-2xl border transition-all duration-300 p-5 sm:p-7 ${
+                className={`group rounded-xl sm:rounded-2xl border transition-[border-color,box-shadow] duration-300 p-5 sm:p-7 ${
                   isOpen
                     ? "bg-gradient-to-b from-white via-[#fcfdfa] to-[#edf4e8] border-[#059669] shadow-lg shadow-[#059669]/10 ring-1 ring-[#059669]/20"
                     : "bg-gradient-to-b from-white via-[#fcfdfa] to-[#f4f7f0] border-black/10 hover:border-[#059669]/40 hover:shadow-md shadow-sm"
@@ -96,7 +90,7 @@ export function Faq() {
                 <button
                   type="button"
                   onClick={() => toggle(index)}
-                  className="w-full flex items-start justify-between gap-4 text-left cursor-pointer"
+                  className="w-full flex items-start justify-between gap-4 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#059669]/30 rounded-lg"
                   aria-expanded={isOpen}
                 >
                   <div className="flex items-start gap-3 sm:gap-4">
@@ -140,16 +134,16 @@ export function Faq() {
 
                 {/* Animated Collapsible Answer */}
                 <div
-                  className={`grid transition-all duration-300 ease-in-out ${
-                    isOpen
-                      ? "grid-rows-[1fr] opacity-100 mt-4 pt-4 border-t border-black/10"
-                      : "grid-rows-[0fr] opacity-0"
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
+                    isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
                   }`}
                 >
                   <div className="overflow-hidden">
-                    <p className="text-xs sm:text-sm leading-relaxed text-black/70 pl-9 sm:pl-11">
-                      {faq.answer}
-                    </p>
+                    <div className="mt-4 pt-4 border-t border-black/10">
+                      <p className="text-xs sm:text-sm leading-relaxed text-black/70 pl-9 sm:pl-11">
+                        {faq.answer}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
