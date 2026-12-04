@@ -73,6 +73,45 @@ body {
   animation: borderRotate 6s linear infinite;
 }
 
+@keyframes aiGradientFlow {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes aiSparkleMotion {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  50% {
+    transform: scale(1.12) rotate(12deg);
+  }
+}
+
+.ai-launcher-gradient {
+  background: linear-gradient(
+    125deg,
+    #1d4ed8,
+    #38bdf8,
+    #0284c7,
+    #22d3ee,
+    #2563eb
+  );
+  background-size: 300% 300%;
+  animation: aiGradientFlow 1.8s ease-in-out infinite;
+}
+
+.ai-sparkle-motion {
+  animation: aiSparkleMotion 2.2s ease-in-out infinite;
+}
+
 /* Editable Invoice Styles */
 .invoice-sheet {
   font-family: var(--font-inter), sans-serif;

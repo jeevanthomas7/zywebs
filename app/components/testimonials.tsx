@@ -1,36 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
-
-const testimonials = [
-  {
-    name: "Sophia Martinez",
-    role: "Creative Director, Verve Studio",
-    tagline: "Lightning-fast turnaround, pixel-perfection & effortless communication.",
-    quote:
-      "Working with ZYWEBS was effortless. Their attention to detail, performance benchmarks, and bespoke design made our brand stand out in a crowded market. Truly world-class work.",
-    image: "/img/food.png",
-  },
-  {
-    name: "Alex Vance",
-    role: "Founder & CEO, Apex Fintech",
-    tagline: "Bespoke digital architecture, seamless UX & doubled conversions.",
-    quote:
-      "ZYWEBS transformed our digital presence completely. The new site not only looks stunning with high-end aesthetics, but our lead conversion rate doubled within the first month after launch.",
-    image: "/img/port.png",
-  },
-];
+import { TESTIMONIALS } from "@/lib/site-content";
 
 export function Testimonials() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [touchStart, setTouchStart] = useState<number | null>(null);
 
   const prevSlide = () => {
-    setCurrentIndex((prev) => (prev === 0 ? testimonials.length - 1 : prev - 1));
+    setCurrentIndex((prev) =>
+      prev === 0 ? TESTIMONIALS.length - 1 : prev - 1
+    );
   };
 
   const nextSlide = () => {
-    setCurrentIndex((prev) => (prev === testimonials.length - 1 ? 0 : prev + 1));
+    setCurrentIndex((prev) =>
+      prev === TESTIMONIALS.length - 1 ? 0 : prev + 1
+    );
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -46,7 +32,7 @@ export function Testimonials() {
     setTouchStart(null);
   };
 
-  const current = testimonials[currentIndex];
+  const current = TESTIMONIALS[currentIndex];
 
   return (
     <section
@@ -64,7 +50,7 @@ export function Testimonials() {
             </h2>
           </div>
           <p className="hidden sm:block max-w-md text-xs sm:text-sm font-normal text-black/60 leading-relaxed md:text-right">
-            Real client feedback and success stories from brands we have helped launch and scale online.
+            Real client feedback from hospitality brands and student teams across Kerala.
           </p>
         </div>
 
@@ -77,10 +63,10 @@ export function Testimonials() {
             <img
               key={`img-${currentIndex}`}
               src={current.image}
-              alt={current.name}
+              alt={`${current.name} — ${current.role}`}
               className="absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out animate-in fade-in"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent pointer-events-none" />
 
             <div className="relative z-10 p-4 sm:p-6 max-w-sm">
               <span className="inline-block bg-white text-black text-xs sm:text-[13px] font-normal px-3.5 py-2 rounded-lg shadow-sm leading-snug">
@@ -107,12 +93,12 @@ export function Testimonials() {
 
             <div className="mt-8 flex items-center justify-between pt-4">
               <div className="flex items-center gap-1.5">
-                {testimonials.map((_, idx) => (
+                {TESTIMONIALS.map((item, idx) => (
                   <button
-                    key={idx}
+                    key={item.name}
                     type="button"
                     onClick={() => setCurrentIndex(idx)}
-                    aria-label={`Go to slide ${idx + 1}`}
+                    aria-label={`Go to testimonial ${idx + 1}`}
                     className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                       currentIndex === idx
                         ? "w-6 bg-[#059669]"

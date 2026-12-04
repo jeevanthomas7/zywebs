@@ -377,12 +377,6 @@ export function Hero() {
     };
   }, []);
 
-  const handleContactClick = () => {
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("open-contact-modal"));
-    }
-  };
-
   return (
     <section
       id="hero"
@@ -429,11 +423,11 @@ export function Hero() {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3 sm:gap-3.5 sm:mt-10 md:mt-12 lg:mt-14 pointer-events-auto">
-          <CtaButton href="#services" variant="primary">
+          <CtaButton href="/services" variant="primary">
             View Services
           </CtaButton>
 
-          <CtaButton onClick={handleContactClick} variant="secondary">
+          <CtaButton href="/contact" variant="secondary">
             Let&apos;s Connect
           </CtaButton>
         </div>

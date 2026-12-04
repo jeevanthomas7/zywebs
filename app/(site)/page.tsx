@@ -10,7 +10,7 @@ import { Testimonials } from "@/components/testimonials";
 export const metadata: Metadata = {
   title: "ZYWEBS — Web Design & Development Studio | ZY Webs",
   description:
-    "ZYWEBS (ZY Web / ZY Webs) crafts high-performing websites, custom web applications, e-commerce platforms, and SEO-optimized digital experiences built to convert.",
+    "ZYWEBS crafts high-performing Next.js websites, ready-made industry themes, custom web applications, e-commerce platforms, and SEO-optimized digital experiences in Kerala.",
   alternates: {
     canonical: "/",
   },

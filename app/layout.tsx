@@ -57,6 +57,12 @@ export const metadata: Metadata = {
     "Performance Optimization",
     "Web Design Kerala",
     "Web Development Thrissur",
+    "Web Development Ernakulam",
+    "Wayanad Resort Website",
+    "Ready-Made Website Themes",
+    "Website Templates Kerala",
+    "Parudeesa Plantation Pool Villa",
+    "DOT-IN AI Music",
   ],
   authors: [{ name: "ZYWEBS", url: "https://zywebs.online" }],
   creator: "ZYWEBS",
@@ -65,8 +71,12 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   icons: {
-    icon: [{ url: "/logo/icon.png", type: "image/png" }],
-    apple: [{ url: "/logo/DP.png", type: "image/png" }],
+    icon: [
+      { url: "/icon.png", type: "image/png" },
+      { url: "/favicon.ico", sizes: "any" },
+    ],
+    shortcut: ["/favicon.ico"],
+    apple: [{ url: "/icon.png", type: "image/png" }],
   },
   openGraph: {
     type: "website",
@@ -142,8 +152,55 @@ const jsonLd = {
         "Web Development",
         "Web Design & UI/UX",
         "E-Commerce Solutions",
+        "Ready-Made Website Themes",
         "Performance & SEO Optimization",
       ],
+      hasOfferCatalog: {
+        "@type": "OfferCatalog",
+        name: "ZYWEBS Services & Website Themes",
+        itemListElement: [
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "Custom Web Development",
+              url: "https://zywebs.online/services/web-development",
+            },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "Web Design & UI/UX",
+              url: "https://zywebs.online/services/web-design",
+            },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "E-Commerce Solutions",
+              url: "https://zywebs.online/services/ecommerce",
+            },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "Performance & SEO Optimization",
+              url: "https://zywebs.online/services/performance-seo",
+            },
+          },
+          {
+            "@type": "Offer",
+            itemOffered: {
+              "@type": "Service",
+              name: "Ready-to-Launch Industry Website Themes",
+              url: "https://zywebs.online/themes",
+            },
+          },
+        ],
+      },
       sameAs: [
         "https://www.instagram.com/zywebs.online",
         "https://wa.me/919495547850",

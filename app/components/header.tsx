@@ -2,9 +2,19 @@
 
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { CtaButton } from "@/components/cta-button";
 
+const NAV_LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Services", href: "/services" },
+  { label: "Works", href: "/works" },
+  { label: "Themes", href: "/themes" },
+  { label: "About Us", href: "/#about" },
+];
+
 export function Header() {
+  const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
@@ -54,14 +64,13 @@ export function Header() {
     };
   }, []);
 
-  const openContact = (e: React.MouseEvent) => {
-    e.preventDefault();
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("open-contact-modal"));
-    }
-  };
-
   const showHeader = isVisible || menuOpen;
+
+  const isActiveLink = (href: string) => {
+    if (href === "/") return pathname === "/";
+    if (href.startsWith("/#")) return false;
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
 
   return (
     <header
@@ -91,42 +100,29 @@ export function Header() {
         </div>
 
         {/* Center: Desktop Navigation Menu */}
-        <nav className="hidden md:flex items-center gap-8 lg:gap-11 text-xs sm:text-[15px] font-normal text-neutral-800 tracking-wider">
-          <Link
-            href="/"
-            className="font-medium transition-colors duration-200 hover:text-[#059669]"
-          >
-            Home
-          </Link>
-          <a
-            href="#services"
-            className="transition-colors duration-200 hover:text-[#059669]"
-          >
-            Services
-          </a>
-          <a
-            href="#work"
-            className="transition-colors duration-200 hover:text-[#059669]"
-          >
-            Works
-          </a>
-          <a
-            href="#about"
-            className="transition-colors duration-200 hover:text-[#059669]"
-          >
-            About Us
-          </a>
-          <a
-            href="#blog"
-            className="transition-colors duration-200 hover:text-[#059669]"
-          >
-            Blog
-          </a>
+        <nav
+          aria-label="Main navigation"
+          className="hidden md:flex items-center gap-8 lg:gap-11 text-xs sm:text-[15px] font-normal text-neutral-800 tracking-wider"
+        >
+          {NAV_LINKS.map((item) => {
+            const active = isActiveLink(item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`transition-colors duration-200 hover:text-[#059669] ${
+                  active ? "font-medium text-[#059669]" : ""
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
         {/* Right: Contact Us Button */}
         <div className="hidden md:flex items-center">
-          <CtaButton onClick={openContact} size="sm">
+          <CtaButton href="/contact" size="sm">
             Contact Us
           </CtaButton>
         </div>
@@ -173,48 +169,25 @@ export function Header() {
         <div className="md:hidden w-full px-4 pt-3 pb-5">
           <div className="w-full rounded-2xl border border-black/10 bg-white/95 p-5 shadow-2xl backdrop-blur-2xl">
             <div className="flex flex-col gap-3.5 text-sm font-normal text-neutral-800">
-              <Link
-                href="/"
-                onClick={() => setMenuOpen(false)}
-                className="py-1 text-[#059669] font-medium transition-colors"
-              >
-                Home
-              </Link>
-              <a
-                href="#services"
-                onClick={() => setMenuOpen(false)}
-                className="py-1 transition-colors hover:text-[#059669]"
-              >
-                Services
-              </a>
-              <a
-                href="#work"
-                onClick={() => setMenuOpen(false)}
-                className="py-1 transition-colors hover:text-[#059669]"
-              >
-                Works
-              </a>
-              <a
-                href="#about"
-                onClick={() => setMenuOpen(false)}
-                className="py-1 transition-colors hover:text-[#059669]"
-              >
-                About Us
-              </a>
-              <a
-                href="#blog"
-                onClick={() => setMenuOpen(false)}
-                className="py-1 transition-colors hover:text-[#059669]"
-              >
-                Blog
-              </a>
+              {NAV_LINKS.map((item) => {
+                const active = isActiveLink(item.href);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMenuOpen(false)}
+                    className={`py-1 transition-colors hover:text-[#059669] ${
+                      active ? "text-[#059669] font-medium" : ""
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
 
-              {/* Mobile Contact Us Button */}
               <CtaButton
-                onClick={(e) => {
-                  setMenuOpen(false);
-                  openContact(e);
-                }}
+                href="/contact"
+                onClick={() => setMenuOpen(false)}
                 size="sm"
                 fullWidth
                 className="mt-2"

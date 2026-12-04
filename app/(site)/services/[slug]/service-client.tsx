@@ -128,12 +128,6 @@ export default function ServiceDetailClient({ service }: { service: ServiceData 
     };
   }, [service.slug]);
 
-  const handleOpenContact = () => {
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("open-contact-modal"));
-    }
-  };
-
   const isGreenWord = (word: string) => {
     const clean = word.toLowerCase().replace(/[^a-z0-9]/g, "");
     return service.highlightWords.some(
@@ -159,7 +153,7 @@ export default function ServiceDetailClient({ service }: { service: ServiceData 
             </Link>
             <span className="text-[#059669]">/</span>
             <Link
-              href="/#services"
+              href="/services"
               className="text-neutral-500 hover:text-[#059669] transition-colors"
             >
               Services
@@ -232,9 +226,9 @@ export default function ServiceDetailClient({ service }: { service: ServiceData 
 
       <section className="w-full pt-12 sm:pt-16 pb-6 text-center">
         <div className="container mx-auto px-3 sm:px-6 lg:px-10 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-          <CtaButton onClick={handleOpenContact}>Start a Project</CtaButton>
+          <CtaButton href="/contact">Start a Project</CtaButton>
 
-          <CtaButton href="/#services" variant="secondary">
+          <CtaButton href="/services" variant="secondary">
             View All Services
           </CtaButton>
         </div>

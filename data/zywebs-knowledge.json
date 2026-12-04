@@ -1,0 +1,139 @@
+{
+  "studio": {
+    "name": "ZYWEBS",
+    "alternateNames": ["ZY Web", "ZY Webs", "ZYWEBS Studio"],
+    "tagline": "Modern Web Design & Development Studio in Kerala, India",
+    "website": "https://zywebs.online",
+    "location": "Thrissur, Kerala, India",
+    "serviceArea": "Kerala and Worldwide",
+    "stats": {
+      "projectsCompleted": "15+",
+      "clientsServed": "10+",
+      "commitment": "100%"
+    },
+    "contact": {
+      "whatsappNumber": "+91 94955 47850",
+      "whatsappUrl": "https://wa.me/919495547850",
+      "phone": "+91 94955 47850",
+      "email": "zywebsstudio@gmail.com",
+      "instagram": "@zywebs.online",
+      "instagramUrl": "https://www.instagram.com/zywebs.online",
+      "contactPage": "/contact"
+    }
+  },
+  "services": [
+    {
+      "name": "Web Development",
+      "url": "/services/web-development",
+      "summary": "Fast, responsive custom websites and scalable full-stack web applications built with Next.js, React, TypeScript, Node.js, and MongoDB."
+    },
+    {
+      "name": "Web Design & UI/UX",
+      "url": "/services/web-design",
+      "summary": "Clean, intuitive interfaces, Figma wireframing, and modern design systems crafted to elevate your brand and improve conversions."
+    },
+    {
+      "name": "E-Commerce Solutions",
+      "url": "/services/ecommerce",
+      "summary": "Online storefronts with seamless product catalogs, mobile optimization, and streamlined checkout flows."
+    },
+    {
+      "name": "Performance & SEO Optimization",
+      "url": "/services/performance-seo",
+      "summary": "Core Web Vitals speed tuning, technical SEO, structured JSON-LD schema markup, and Google search optimization."
+    }
+  ],
+  "works": [
+    {
+      "title": "Parudeesa Plantation Pool Villa",
+      "client": "Parudeesa Resort (Sajna)",
+      "location": "Vaduvanchal, Wayanad, Kerala",
+      "category": "Resort & Hospitality Website",
+      "url": "https://www.parudeesaplantation.com/",
+      "summary": "Plantation pool villa resort website in Wayanad showcasing villas, estate gallery, and direct booking inquiries."
+    },
+    {
+      "title": "DOT-IN AI Music Platform",
+      "client": "Ernakulam College Students",
+      "location": "Ernakulam, Kerala",
+      "category": "College Project / Web Application",
+      "url": "https://dot-in.vercel.app/",
+      "summary": "Interactive AI-powered music discovery and streaming web application built as a college project for Ernakulam students."
+    }
+  ],
+  "themesPage": "/themes",
+  "themes": [
+    {
+      "title": "Arcadia Castle — Multi-Category Enterprise",
+      "category": "Multi-Category Business",
+      "previewUrl": "https://arcadia-castle.vercel.app/"
+    },
+    {
+      "title": "Hardware, Curtains & Home Living Store",
+      "category": "Retail & Building Supplies",
+      "previewUrl": "https://hardware-and-curtons-theme.vercel.app/"
+    },
+    {
+      "title": "The Glam Factor — Salon & Grooming Studio",
+      "category": "Beauty Salon & Grooming",
+      "previewUrl": "https://saloon-themee.vercel.app/"
+    },
+    {
+      "title": "Tours & Travels — Curated Global Journeys",
+      "category": "Travel & Tourism",
+      "previewUrl": "https://tours-and-travelss.vercel.app/"
+    },
+    {
+      "title": "Sentrix Security — CCTV & Surveillance",
+      "category": "Security & Surveillance",
+      "previewUrl": "https://cctv-theme.vercel.app/"
+    },
+    {
+      "title": "Modern Dental Clinic & Aesthetic Care",
+      "category": "Healthcare & Dental",
+      "previewUrl": "https://dental-theme.vercel.app/"
+    },
+    {
+      "title": "Warrior Tattoo Studio — Art & Bookings",
+      "category": "Tattoo Art & Studio",
+      "previewUrl": "https://warrior-tattoo-studio.vercel.app/"
+    }
+  ],
+  "technologies": [
+    "Next.js",
+    "React",
+    "TypeScript",
+    "Tailwind CSS",
+    "JavaScript",
+    "Node.js",
+    "Express",
+    "MongoDB",
+    "Three.js",
+    "GSAP",
+    "Framer Motion",
+    "Python",
+    "PHP"
+  ],
+  "faq": [
+    {
+      "question": "How long does a website project usually take?",
+      "answer": "Most custom website projects take between 2 to 4 weeks depending on scope, page count, and features. Ready-made themes from /themes can launch much faster."
+    },
+    {
+      "question": "What is your pricing model?",
+      "answer": "ZYWEBS offers transparent, fixed-scope pricing based on project goals and required features with zero hidden costs. Reach out via /contact or WhatsApp (+91 94955 47850) for a tailored quote."
+    },
+    {
+      "question": "Do you build custom websites or offer ready-made themes?",
+      "answer": "Both! We build 100% custom websites tailored to your brand, and we also offer 7 ready-to-launch industry themes on /themes that we customize with your branding, domain, and SEO."
+    },
+    {
+      "question": "Are websites mobile-friendly and SEO-optimized?",
+      "answer": "Yes. Every site is responsive across mobile and desktop and built for Core Web Vitals, fast load speeds, and technical on-page SEO."
+    },
+    {
+      "question": "Do you offer post-launch support and CMS options?",
+      "answer": "Yes, we provide ongoing maintenance, security updates, backups, and optional CMS/admin dashboards so you can manage your content easily."
+    }
+  ]
+}

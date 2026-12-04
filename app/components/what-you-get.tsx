@@ -190,12 +190,6 @@ export function WhatYouGet() {
     () => false
   );
 
-  const handleContactClick = () => {
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("open-contact-modal"));
-    }
-  };
-
   return (
     <section
       id="what-you-get"
@@ -280,7 +274,7 @@ export function WhatYouGet() {
 
         {/* Bottom CTA Button */}
         <div className="mt-10 flex justify-center text-center lg:mt-14">
-          <CtaButton onClick={handleContactClick}>Start a Project</CtaButton>
+          <CtaButton href="/contact">Start a Project</CtaButton>
         </div>
       </div>
     </section>

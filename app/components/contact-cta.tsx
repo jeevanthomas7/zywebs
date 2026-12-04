@@ -12,12 +12,6 @@ export function ContactCta() {
     }
   }, []);
 
-  const openModal = () => {
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("open-contact-modal"));
-    }
-  };
-
   return (
     <section
       className="relative min-h-[500px] sm:min-h-[600px] lg:h-[90vh] flex items-center justify-center overflow-hidden select-none  py-16"
@@ -52,9 +46,9 @@ export function ContactCta() {
         </p>
 
         <div className="flex flex-row flex-wrap items-center justify-center gap-3 sm:gap-4">
-          <CtaButton onClick={openModal}>Get a Quote</CtaButton>
+          <CtaButton href="/contact">Get a Quote</CtaButton>
 
-          <CtaButton onClick={openModal} variant="secondary">
+          <CtaButton href="/contact" variant="secondary">
             Let&apos;s Talk
           </CtaButton>
         </div>
