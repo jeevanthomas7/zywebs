@@ -1,17 +1,25 @@
 import type { Metadata } from "next";
-import { Roboto } from "next/font/google";
-import { Header } from "@/components/header";
-import { Footer } from "@/components/footer";
-import { FloatingContact } from "@/components/floating-contact";
-import { ContactModal } from "@/components/contact-modal";
-import { SmoothScroll } from "@/components/smooth-scroll";
-import "lenis/dist/lenis.css";
+import { Inter, JetBrains_Mono, Roboto } from "next/font/google";
 import "./globals.css";
 
 const roboto = Roboto({
   subsets: ["latin"],
   weight: ["300", "400", "500", "700"],
   variable: "--font-roboto",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-jetbrains-mono",
   display: "swap",
 });
 
@@ -162,15 +170,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={`${roboto.variable} font-sans antialiased bg-[#0c1412]`}>
-        <SmoothScroll />
-        <Header />
-        <div className="relative z-10 min-h-screen">
-          {children}
-        </div>
-        <Footer />
-        <FloatingContact />
-        <ContactModal />
+      <body
+        className={`${roboto.variable} ${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}
+      >
+        {children}
       </body>
     </html>
   );

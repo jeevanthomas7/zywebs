@@ -3,6 +3,8 @@
 @theme inline {
   /* Global font */
   --font-sans: var(--font-roboto);
+  --font-inter: var(--font-inter);
+  --font-mono: var(--font-jetbrains-mono);
 
   /* Brand colors */
   --color-background: #ffffff;
@@ -69,4 +71,51 @@ body {
 
 .animate-border-beam {
   animation: borderRotate 6s linear infinite;
+}
+
+/* Editable Invoice Styles */
+.invoice-sheet {
+  font-family: var(--font-inter), sans-serif;
+}
+
+.invoice-sheet .font-mono {
+  font-family: var(--font-jetbrains-mono), monospace;
+}
+
+.invoice-sheet [contenteditable="true"]:hover {
+  outline: 1px dashed #cbd5e1;
+  border-radius: 3px;
+}
+
+.invoice-sheet [contenteditable="true"]:focus {
+  outline: 1.5px solid #059669;
+  background-color: #f0fdf4;
+  border-radius: 3px;
+}
+
+@media print {
+  body {
+    background: #fff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .sheet {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 15mm !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
 }
