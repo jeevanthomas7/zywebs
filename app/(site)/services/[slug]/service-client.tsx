@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import Link from "next/link";
 import { CtaButton } from "@/components/cta-button";
 
 interface ServiceData {
@@ -40,11 +39,19 @@ export default function ServiceDetailClient({ service }: { service: ServiceData 
       if (!paragraph || !isVisible) return;
       const rect = paragraph.getBoundingClientRect();
       const height = window.innerHeight;
-      const startY = height * 0.85;
-      const endY = height * 0.15;
-      const totalDist = startY - endY + rect.height;
-      const currentDist = startY - rect.top;
-      const progress = Math.max(0, Math.min(1, currentDist / totalDist));
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - height);
+      const atBottom = window.scrollY >= maxScroll - 16;
+
+      let progress: number;
+      if (maxScroll < 80 || (atBottom && rect.top < height * 0.85)) {
+        progress = 1;
+      } else {
+        const startY = height * 0.9;
+        const endY = height * 0.3;
+        const totalDist = startY - endY + rect.height;
+        const currentDist = startY - rect.top;
+        progress = Math.max(0, Math.min(1, currentDist / totalDist));
+      }
       const total = words.length;
 
       words.forEach((word, index) => {
@@ -138,50 +145,34 @@ export default function ServiceDetailClient({ service }: { service: ServiceData 
   const words = service.revealText.trim().split(/\s+/);
 
   return (
-    <main className="w-full bg-white text-black min-h-screen pt-24 sm:pt-32 lg:pt-36 pb-16 sm:pb-24">
-      <section className="w-full">
-        <div className="container mx-auto px-3 sm:px-6 lg:px-10 text-center">
-          <nav
-            aria-label="Breadcrumb"
-            className="mb-3.5 sm:mb-6 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-medium uppercase tracking-[0.16em] sm:tracking-[0.25em]"
-          >
-            <Link
-              href="/"
-              className="text-neutral-500 hover:text-[#059669] transition-colors"
-            >
-              Home
-            </Link>
-            <span className="text-[#059669]">/</span>
-            <Link
-              href="/services"
-              className="text-neutral-500 hover:text-[#059669] transition-colors"
-            >
-              Services
-            </Link>
-            <span className="text-[#059669]">/</span>
-            <span className="text-[#059669]">{service.category}</span>
-          </nav>
+    <main className="w-full bg-white text-black min-h-screen pt-20 sm:pt-24 lg:pt-26 pb-14 sm:pb-20">
+      <div className="container mx-auto px-3 sm:px-6 lg:px-10">
+        {/* Page Header: Subheading & Heading on Left, Tagline on Right */}
+        <div className="mb-8 lg:mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end text-center sm:text-left">
+          <div className="text-center sm:text-left">
+            <p className="text-xs font-medium uppercase tracking-[0.22em] text-[#059669]">
+              {service.category}
+            </p>
+            <h1 className="mt-2 text-3xl sm:text-5xl lg:text-6xl font-light capitalize tracking-tight text-black">
+              {service.name}
+            </h1>
+          </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-7xl font-light tracking-tight text-neutral-900 leading-[1.12] max-w-4xl mx-auto">
-            {service.name}
-          </h1>
-
-          <p className="mt-3.5 sm:mt-5 text-xs sm:text-base lg:text-lg text-neutral-600 max-w-2xl mx-auto font-normal leading-relaxed">
+          <p className="hidden md:block max-w-md text-xs sm:text-sm font-normal text-black/60 leading-relaxed md:text-right">
             {service.tagline}
           </p>
         </div>
-      </section>
 
-      <section className="w-full pt-12 sm:pt-16 lg:pt-22 pb-10 sm:pb-16">
-        <div className="container mx-auto px-3 sm:px-6 lg:px-10">
-          <div className="max-w-5xl mx-auto text-center">
-            <span className="inline-block text-xs font-medium uppercase tracking-[0.25em] text-[#059669] mb-4 sm:mb-6">
-              Overview & Philosophy
-            </span>
+        {/* Main Content: Overview Text on Left, Visual Image on Right */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="order-1 lg:col-span-6 flex flex-col items-start text-left">
+            {/* <span className="inline-block text-xs font-medium uppercase tracking-[0.22em] text-[#059669] mb-3 sm:mb-4">
+              Overview &amp; Philosophy
+            </span> */}
 
             <p
               ref={paragraphRef}
-              className="w-full text-lg sm:text-3xl lg:text-4xl font-normal leading-[1.4] lg:leading-[1.45] tracking-tight text-neutral-900"
+              className="w-full text-lg sm:text-2xl lg:text-[28px] xl:text-[31px] font-normal leading-[1.45] tracking-tight text-neutral-900"
             >
               {words.map((word, index) => {
                 const highlighted = isGreenWord(word);
@@ -202,37 +193,33 @@ export default function ServiceDetailClient({ service }: { service: ServiceData 
                 );
               })}
             </p>
+
+            <div className="mt-7 sm:mt-9 flex flex-wrap items-center justify-start gap-3 sm:gap-4">
+              <CtaButton href="/contact">Start a Project</CtaButton>
+
+              <CtaButton href="/services" variant="secondary">
+                View All Services
+              </CtaButton>
+            </div>
+          </div>
+
+          <div className="order-2 lg:col-span-6">
+            <div
+              ref={imageContainerRef}
+              className="relative aspect-[16/10] sm:aspect-[16/11] lg:aspect-[5/4] w-full overflow-hidden rounded-xl sm:rounded-2xl border border-black/10 bg-[#f4f4f5] shadow-lg"
+            >
+              <img
+                ref={imageRef}
+                src={service.image}
+                alt={service.name}
+                className="h-full w-full object-cover transition-transform duration-100 ease-out will-change-transform"
+                style={{ transform: "scale(1.08)" }}
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-black/10 pointer-events-none" />
+            </div>
           </div>
         </div>
-      </section>
-
-      <section className="w-full py-6 sm:py-10">
-        <div className="container mx-auto px-3 sm:px-6 lg:px-10">
-          <div
-            ref={imageContainerRef}
-            className="relative aspect-[16/10] sm:aspect-[18/10] lg:aspect-[21/10] w-full overflow-hidden rounded-xl sm:rounded-2xl lg:rounded-3xl border border-black/10 bg-[#f4f4f5] shadow-2xl"
-          >
-            <img
-              ref={imageRef}
-              src={service.image}
-              alt={service.name}
-              className="h-full w-full object-cover transition-transform duration-100 ease-out will-change-transform"
-              style={{ transform: "scale(1.08)" }}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-black/10 pointer-events-none" />
-          </div>
-        </div>
-      </section>
-
-      <section className="w-full pt-12 sm:pt-16 pb-6 text-center">
-        <div className="container mx-auto px-3 sm:px-6 lg:px-10 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
-          <CtaButton href="/contact">Start a Project</CtaButton>
-
-          <CtaButton href="/services" variant="secondary">
-            View All Services
-          </CtaButton>
-        </div>
-      </section>
+      </div>
     </main>
   );
 }

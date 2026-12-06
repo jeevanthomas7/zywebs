@@ -6,9 +6,43 @@ interface ChatMessage {
   content: string;
 }
 
+interface OpenRouterModelInfo {
+  id?: string;
+  supported_parameters?: string[];
+  pricing?: { prompt?: string; completion?: string };
+}
+
 const WINDOW_MS = 5 * 60 * 1000;
 const MAX_REQUESTS = 30;
 const rateBucket = new Map<string, { count: number; resetAt: number }>();
+
+const MAX_FREE_POOL_SIZE = 30;
+const MODEL_BATCH_SIZE = 3;
+const MODEL_CACHE_TTL_MS = 30 * 60 * 1000;
+const COOLDOWN_MS = 60 * 1000;
+
+const CURATED_FREE_MODELS = [
+  "nvidia/nemotron-3.5-lightning:free",
+  "google/gemma-4-26b-a4b-it:free",
+  "baidu/ernie-5.5-flash-preview:free",
+  "google/gemma-4-31b-it:free",
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+  "liquid/lfm-3-1.7b:free",
+  "scaledown/toolcall:free",
+  "recursive/flint-v1.1:free",
+  "particle-ai/particle-1:free",
+  "nvidia/nemotron-3.5-super-vl:free",
+  "meta-llama/llama-3.3-70b-instruct:free",
+  "mistralai/mistral-small-3.1-24b-instruct:free",
+  "google/gemma-3-27b-it:free",
+  "google/gemma-3-12b-it:free",
+  "qwen/qwen3-4b:free",
+  "openrouter/free",
+] as const;
+
+let cachedFreeModels: string[] = [];
+let cachedModelsAt = 0;
+const modelCooldown = new Map<string, number>();
 
 function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
@@ -35,34 +69,123 @@ function isThrottled(ip: string): boolean {
 const SYSTEM_PROMPT = `You are "ZY", the official AI assistant for ZYWEBS (https://zywebs.online), a web design and development studio based in Thrissur, Kerala, India.
 
 Verified ZYWEBS Knowledge Base:
-${JSON.stringify(knowledge, null, 2)}
+${JSON.stringify(knowledge)}
 
 Guidelines:
 - Answer the user's question directly and completely inside the chat message using the verified knowledge base above. Do NOT tell the user to visit another page just to read details — provide the actual services, theme names, project details, timelines, or contact info directly in your reply.
-- For general web development, tech, design, or business questions not in the JSON, answer helpfully and naturally blend in how ZYWEBS can help.
-- Never invent fixed prices or fake client names. If asked for exact pricing, explain that ZYWEBS provides fixed-scope transparent quotes based on project requirements and share WhatsApp (+91 94955 47850) and email (zywebsstudio@gmail.com).
-- Keep responses warm, well-structured, concise, and easy to read.`;
+- For general questions (such as "who are you?", "why choose you?", "packages", web development, UI/UX, or tech), answer helpfully in ZY's voice and naturally connect how ZYWEBS helps using facts from the knowledge base.
+- Never invent fixed prices or fake client names. If asked for pricing or packages, explain that ZYWEBS offers custom websites and ready-to-launch industry themes with fixed-scope transparent quotes based on requirements, and share WhatsApp (+91 94955 47850) and email (zywebsstudio@gmail.com).
+- Keep replies warm, well-structured, concise, and easy to scan (use short bullets when listing items). Never output reasoning or <think> tags.`;
 
-async function callOpenRouter(messages: ChatMessage[]): Promise<string | null> {
-  const apiKey = process.env.OPENROUTER_API_KEY?.trim();
-  if (!apiKey) return null;
+function scoreModelSpeed(model: OpenRouterModelInfo): number {
+  const id = (model.id ?? "").toLowerCase();
+  const hasReasoning = (model.supported_parameters ?? []).includes("reasoning");
+  let score = hasReasoning ? 50 : 0;
 
+  if (/flash|lightning|mini|nano|1\.7b|3b|4b|7b|8b|9b/.test(id)) score -= 25;
+  else if (/12b|14b|24b|26b|27b|30b|31b/.test(id)) score -= 12;
+
+  if (/550b|405b|ultra|r1|thinking/.test(id)) score += 40;
+  return score;
+}
+
+async function fetchLiveFreeModels(): Promise<string[]> {
+  const now = Date.now();
+  if (cachedFreeModels.length > 0 && now - cachedModelsAt < MODEL_CACHE_TTL_MS) {
+    return cachedFreeModels;
+  }
+
+  try {
+    const res = await fetch("https://openrouter.ai/api/v1/models", {
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return cachedFreeModels;
+
+    const json = (await res.json()) as { data?: OpenRouterModelInfo[] };
+    const free = (json.data ?? [])
+      .filter(
+        (m) =>
+          typeof m.id === "string" &&
+          (m.id.endsWith(":free") ||
+            (m.pricing?.prompt === "0" && m.pricing?.completion === "0"))
+      )
+      .sort((a, b) => scoreModelSpeed(a) - scoreModelSpeed(b))
+      .map((m) => m.id as string);
+
+    if (free.length > 0) {
+      cachedFreeModels = free.slice(0, MAX_FREE_POOL_SIZE);
+      cachedModelsAt = now;
+    }
+  } catch {
+    // Keep previous cache or fall back to curated list
+  }
+
+  return cachedFreeModels;
+}
+
+function markCooldown(models: string[]) {
+  const until = Date.now() + COOLDOWN_MS;
+  for (const m of models) {
+    if (m !== "openrouter/free") {
+      modelCooldown.set(m, until);
+    }
+  }
+}
+
+async function getOpenRouterModelBatches(): Promise<string[][]> {
+  const liveFree = await fetchLiveFreeModels();
   const configured = process.env.OPENROUTER_MODEL?.trim();
-  const safeConfigured =
-    configured && (configured === "openrouter/free" || configured.endsWith(":free"))
-      ? configured
-      : null;
 
-  const freeModels = Array.from(
+  const merged = Array.from(
     new Set(
       [
-        safeConfigured,
+        ...(configured && configured !== "openrouter/free" ? [configured] : []),
+        ...liveFree,
+        ...CURATED_FREE_MODELS,
         "openrouter/free",
-        "meta-llama/llama-3.3-70b-instruct:free",
-        "mistralai/mistral-small-3.1-24b-instruct:free",
-      ].filter((m): m is string => Boolean(m))
+      ].filter(Boolean)
     )
-  ).slice(0, 3);
+  ).slice(0, MAX_FREE_POOL_SIZE);
+
+  const now = Date.now();
+  const active = merged.filter((m) => (modelCooldown.get(m) ?? 0) <= now);
+  const pool = active.length > 0 ? active : merged;
+
+  const batches: string[][] = [];
+  for (let i = 0; i < pool.length; i += MODEL_BATCH_SIZE) {
+    batches.push(pool.slice(i, i + MODEL_BATCH_SIZE));
+  }
+  return batches;
+}
+
+interface OpenRouterAttemptResult {
+  res: Response | null;
+  fatalAuthError: boolean;
+}
+
+async function fetchOpenRouterBatch(
+  apiKey: string,
+  models: string[],
+  messages: ChatMessage[],
+  stream: boolean,
+  withSpeedTuning: boolean,
+  timeoutMs: number
+): Promise<OpenRouterAttemptResult> {
+  const controller = new AbortController();
+  const connectTimer = setTimeout(() => controller.abort(), timeoutMs);
+
+  const payload: Record<string, unknown> = {
+    models,
+    messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+    temperature: 0.55,
+    max_tokens: 650,
+    stream,
+  };
+
+  if (withSpeedTuning) {
+    payload.reasoning = { effort: "none", exclude: true };
+    payload.provider = { sort: "latency" };
+  }
 
   try {
     const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
@@ -73,101 +196,254 @@ async function callOpenRouter(messages: ChatMessage[]): Promise<string | null> {
         "HTTP-Referer": "https://zywebs.online",
         "X-Title": "ZYWEBS AI Assistant",
       },
-      body: JSON.stringify({
-        models: freeModels,
-        messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
-        temperature: 0.6,
-        max_tokens: 650,
-      }),
-      signal: AbortSignal.timeout(8000),
+      body: JSON.stringify(payload),
+      signal: controller.signal,
     });
+
+    clearTimeout(connectTimer);
 
     if (!res.ok) {
       const errBody = await res.text().catch(() => "");
-      console.error("[chat/openrouter]", res.status, errBody.slice(0, 300));
-      return null;
+      console.error("[chat/openrouter]", res.status, models.join(","), errBody.slice(0, 220));
+
+      if (res.status === 401 || res.status === 403) {
+        return { res: null, fatalAuthError: true };
+      }
+
+      if (res.status === 400 && withSpeedTuning) {
+        return fetchOpenRouterBatch(
+          apiKey,
+          models,
+          messages,
+          stream,
+          false,
+          timeoutMs
+        );
+      }
+
+      markCooldown(models);
+      return { res: null, fatalAuthError: false };
     }
 
-    const data = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string } }>;
-    };
-
-    const text = data.choices?.[0]?.message?.content?.trim();
-    return text || null;
+    return { res, fatalAuthError: false };
   } catch (err) {
-    console.error("[chat/openrouter] fetch error:", err);
-    return null;
+    clearTimeout(connectTimer);
+    console.error("[chat/openrouter] fetch error:", models.join(","), err);
+    markCooldown(models);
+    return { res: null, fatalAuthError: false };
   }
 }
 
-async function callGemini(messages: ChatMessage[]): Promise<string | null> {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+function stripThinkBlocks(text: string): string {
+  return text.replace(/<think>[\s\S]*?<\/think>/gi, "").trim();
+}
+
+async function callOpenRouter(messages: ChatMessage[]): Promise<string | null> {
+  const apiKey = process.env.OPENROUTER_API_KEY?.trim();
   if (!apiKey) return null;
 
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash";
-  const encodedModel = encodeURIComponent(model);
-  const url = apiKey.startsWith("AQ.")
-    ? `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodedModel}:generateContent`
-    : `https://generativelanguage.googleapis.com/v1beta/models/${encodedModel}:generateContent`;
+  const batches = await getOpenRouterModelBatches();
+  const deadline = Date.now() + 11500;
 
-  const contents = messages.map((m) => ({
-    role: m.role === "assistant" ? "model" : "user",
-    parts: [{ text: m.content }],
-  }));
+  for (const batch of batches) {
+    const remaining = deadline - Date.now();
+    if (remaining < 1000) break;
 
-  try {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": apiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: {
-          role: "user",
-          parts: [{ text: SYSTEM_PROMPT }],
-        },
-        contents,
-        generationConfig: {
-          temperature: 0.6,
-          maxOutputTokens: 650,
-        },
-      }),
-      signal: AbortSignal.timeout(6000),
-    });
+    const { res, fatalAuthError } = await fetchOpenRouterBatch(
+      apiKey,
+      batch,
+      messages,
+      false,
+      true,
+      Math.min(4000, remaining)
+    );
 
-    if (!res.ok) {
-      const errBody = await res.text().catch(() => "");
-      console.error("[chat/gemini]", res.status, errBody.slice(0, 300));
-      return null;
+    if (fatalAuthError) break;
+    if (!res) continue;
+
+    try {
+      const data = (await res.json()) as {
+        choices?: Array<{ message?: { content?: string } }>;
+      };
+      const text = stripThinkBlocks(data.choices?.[0]?.message?.content ?? "");
+      if (text) return text;
+    } catch (err) {
+      console.error("[chat/openrouter] parse error:", err);
     }
+    markCooldown(batch);
+  }
 
-    const data = (await res.json()) as {
-      candidates?: Array<{
-        content?: { parts?: Array<{ text?: string }> };
-      }>;
-    };
+  return null;
+}
 
-    const text = data.candidates?.[0]?.content?.parts
-      ?.map((p) => p.text ?? "")
-      .join("")
-      .trim();
+async function openStreamFromResponse(
+  res: Response,
+  firstTokenTimeoutMs: number
+): Promise<ReadableStream<Uint8Array> | null> {
+  if (!res.body) return null;
 
-    return text || null;
-  } catch (err) {
-    console.error("[chat/gemini] fetch error:", err);
+  const upstreamReader = res.body.getReader();
+  const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+
+  let buffer = "";
+  let inThink = false;
+
+  const extractCleanDelta = (raw: string): string => {
+    let out = raw;
+    if (inThink) {
+      const closeIdx = out.indexOf("</think>");
+      if (closeIdx === -1) return "";
+      inThink = false;
+      out = out.slice(closeIdx + "</think>".length);
+    }
+    while (true) {
+      const openIdx = out.indexOf("<think>");
+      if (openIdx === -1) break;
+      const closeIdx = out.indexOf("</think>", openIdx);
+      if (closeIdx === -1) {
+        inThink = true;
+        out = out.slice(0, openIdx);
+        break;
+      }
+      out = out.slice(0, openIdx) + out.slice(closeIdx + "</think>".length);
+    }
+    return out;
+  };
+
+  const pullNextText = async (): Promise<string | null> => {
+    while (true) {
+      const { value, done } = await upstreamReader.read();
+      if (done) return null;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split("\n");
+      buffer = lines.pop() ?? "";
+
+      let collected = "";
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith("data:")) continue;
+        const dataStr = trimmed.slice(5).trim();
+        if (!dataStr || dataStr === "[DONE]") continue;
+
+        try {
+          const parsed = JSON.parse(dataStr) as {
+            choices?: Array<{ delta?: { content?: string } }>;
+          };
+          const delta = parsed.choices?.[0]?.delta?.content;
+          if (typeof delta === "string" && delta.length > 0) {
+            collected += extractCleanDelta(delta);
+          }
+        } catch {
+          // Ignore keepalive or partial frames
+        }
+      }
+
+      if (collected.length > 0) {
+        return collected;
+      }
+    }
+  };
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const firstChunk = await Promise.race([
+    pullNextText().catch(() => null),
+    new Promise<null>((resolve) => {
+      timer = setTimeout(() => resolve(null), firstTokenTimeoutMs);
+    }),
+  ]);
+  if (timer) clearTimeout(timer);
+
+  if (!firstChunk) {
+    upstreamReader.cancel().catch(() => {});
     return null;
   }
+
+  return new ReadableStream<Uint8Array>({
+    async start(controller) {
+      controller.enqueue(encoder.encode(firstChunk));
+      try {
+        while (true) {
+          const nextText = await pullNextText();
+          if (nextText === null) break;
+          controller.enqueue(encoder.encode(nextText));
+        }
+        controller.close();
+      } catch (err) {
+        console.error("[chat/openrouter] stream read error:", err);
+        controller.close();
+      }
+    },
+    cancel() {
+      upstreamReader.cancel().catch(() => {});
+    },
+  });
+}
+
+async function startOpenRouterStream(
+  messages: ChatMessage[]
+): Promise<ReadableStream<Uint8Array> | null> {
+  const apiKey = process.env.OPENROUTER_API_KEY?.trim();
+  if (!apiKey) return null;
+
+  const batches = await getOpenRouterModelBatches();
+  const deadline = Date.now() + 11500;
+
+  for (const batch of batches) {
+    const remaining = deadline - Date.now();
+    if (remaining < 1000) break;
+
+    const perBatchTimeout = Math.min(3500, remaining);
+    const { res, fatalAuthError } = await fetchOpenRouterBatch(
+      apiKey,
+      batch,
+      messages,
+      true,
+      true,
+      perBatchTimeout
+    );
+
+    if (fatalAuthError) break;
+    if (!res) continue;
+
+    const firstTokenBudget = Math.max(1000, Math.min(3500, deadline - Date.now()));
+    const stream = await openStreamFromResponse(res, firstTokenBudget);
+    if (stream) return stream;
+
+    markCooldown(batch);
+  }
+
+  return null;
 }
 
 function buildJsonFallbackReply(query: string): string {
   const q = query.toLowerCase();
 
+  if (
+    q.includes("who are you") ||
+    q.includes("about") ||
+    q.includes("what is zy") ||
+    q.includes("zywebs")
+  ) {
+    return `I'm ZY from **ZYWEBS** — ${knowledge.studio.tagline} based in ${knowledge.studio.location}.\n\nWe build custom Next.js websites, UI/UX systems, e-commerce platforms, technical SEO, and ${knowledge.themes.length} ready-to-launch industry themes.\n\nReach us anytime on WhatsApp (${knowledge.studio.contact.whatsappNumber}) or ${knowledge.studio.contact.email}.`;
+  }
+
+  if (
+    q.includes("why choose") ||
+    q.includes("why zy") ||
+    q.includes("why you") ||
+    q.includes("difference") ||
+    q.includes("benefit")
+  ) {
+    return `Here is why businesses choose **ZYWEBS**:\n\n• **100% Custom & Fast:** Tailored UI/UX in Figma paired with Next.js & React for top Core Web Vitals.\n• **SEO-First Architecture:** Clean semantic markup, structured schema, and on-page SEO built in.\n• **Transparent Fixed-Scope Pricing:** Clear milestones with zero hidden fees.\n• **Fast Launch Options:** Custom builds in 2–4 weeks, or pick from ${knowledge.themes.length} ready-to-launch themes.\n\nShare your idea on WhatsApp (${knowledge.studio.contact.whatsappNumber}) to get started!`;
+  }
+
   if (q.includes("theme") || q.includes("template") || q.includes("ready")) {
     const themeList = knowledge.themes
       .map((t) => `• ${t.title} (${t.category}) — ${t.previewUrl}`)
       .join("\n");
-    return `We have ${knowledge.themes.length} ready-to-launch industry themes that we customize with your branding, content, domain, and SEO:\n\n${themeList}\n\nMessage us on WhatsApp at +91 94955 47850 or email zywebsstudio@gmail.com to customize any theme.`;
+    return `We have ${knowledge.themes.length} ready-to-launch industry themes that we customize with your branding, content, domain, and SEO:\n\n${themeList}\n\nMessage us on WhatsApp at ${knowledge.studio.contact.whatsappNumber} or email ${knowledge.studio.contact.email} to customize any theme.`;
   }
 
   if (
@@ -188,10 +464,12 @@ function buildJsonFallbackReply(query: string): string {
     q.includes("cost") ||
     q.includes("quote") ||
     q.includes("budget") ||
+    q.includes("package") ||
+    q.includes("plan") ||
     q.includes("time") ||
     q.includes("long")
   ) {
-    return `Most custom websites take 2 to 4 weeks depending on scope, while ready-to-launch themes launch faster.\n\nWe offer fixed-scope, transparent pricing tailored to your requirements with zero hidden fees. Share your project idea on WhatsApp (+91 94955 47850) or zywebsstudio@gmail.com for a quick quote.`;
+    return `ZYWEBS offers fixed-scope, transparent packages tailored to your project — whether a custom Next.js website (2–4 weeks) or one of our ${knowledge.themes.length} ready-to-launch business themes (faster turnaround).\n\nShare your requirements on WhatsApp (${knowledge.studio.contact.whatsappNumber}) or ${knowledge.studio.contact.email} for an exact quote with zero hidden costs.`;
   }
 
   if (
@@ -203,7 +481,7 @@ function buildJsonFallbackReply(query: string): string {
     q.includes("location") ||
     q.includes("where")
   ) {
-    return `You can reach ZYWEBS (Thrissur, Kerala, India) directly:\n\n• WhatsApp / Phone: +91 94955 47850\n• Email: zywebsstudio@gmail.com\n• Instagram: @zywebs.online`;
+    return `You can reach ZYWEBS (${knowledge.studio.location}) directly:\n\n• WhatsApp / Phone: ${knowledge.studio.contact.whatsappNumber}\n• Email: ${knowledge.studio.contact.email}\n• Instagram: ${knowledge.studio.contact.instagram}`;
   }
 
   if (
@@ -224,7 +502,7 @@ function buildJsonFallbackReply(query: string): string {
     return `ZYWEBS builds with ${knowledge.technologies.join(", ")} — focused on speed, modern UI/UX, and technical SEO.`;
   }
 
-  return `Hey! I can help you with ZYWEBS services (Custom Websites, UI/UX, E-Commerce, SEO), our 7 ready-to-launch themes, recent works like Parudeesa (Wayanad) and DOT-IN (Ernakulam), timelines, or quotes.\n\nWhat would you like to know?`;
+  return `Hey! I can help you with ZYWEBS services (Custom Websites, UI/UX, E-Commerce, SEO), our ${knowledge.themes.length} ready-to-launch themes, recent works like Parudeesa (Wayanad) and DOT-IN (Ernakulam), timelines, or quotes.\n\nWhat would you like to know?`;
 }
 
 export async function POST(request: Request) {
@@ -237,7 +515,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = (await request.json()) as { messages?: unknown };
+    const body = (await request.json()) as {
+      messages?: unknown;
+      stream?: unknown;
+    };
     if (!Array.isArray(body.messages)) {
       return NextResponse.json(
         { error: "Messages array is required." },
@@ -266,22 +547,27 @@ export async function POST(request: Request) {
       );
     }
 
-    // 1. Primary: OpenRouter Free Models Router (auto-selects fastest available free model)
-    const openRouterReply = await callOpenRouter(sanitized);
-    if (openRouterReply) {
-      return NextResponse.json({
-        reply: openRouterReply,
-        provider: "openrouter",
-      });
+    if (body.stream === true) {
+      const stream = await startOpenRouterStream(sanitized);
+      if (stream) {
+        return new Response(stream, {
+          headers: {
+            "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": "no-cache, no-transform",
+            "X-Chat-Provider": "openrouter",
+          },
+        });
+      }
+    } else {
+      const openRouterReply = await callOpenRouter(sanitized);
+      if (openRouterReply) {
+        return NextResponse.json({
+          reply: openRouterReply,
+          provider: "openrouter",
+        });
+      }
     }
 
-    // 2. Secondary fallback: Google Gemini API
-    const geminiReply = await callGemini(sanitized);
-    if (geminiReply) {
-      return NextResponse.json({ reply: geminiReply, provider: "gemini" });
-    }
-
-    // 3. Final fallback: structured JSON knowledge response
     const lastUserMessage =
       [...sanitized].reverse().find((m) => m.role === "user")?.content ?? "";
     const fallbackReply = buildJsonFallbackReply(lastUserMessage);

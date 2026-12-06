@@ -136,6 +136,36 @@ export const THEMES: ThemeItem[] = [
       "Bold dark-accent portfolio and booking theme crafted for tattoo studios, custom artwork galleries, and artist session inquiries.",
     highlights: ["Portfolio Showcase", "Session Booking", "Bold Visuals"],
   },
+  {
+    slug: "nj-works-3d-studio",
+    title: "NJ Works — 3D Interactive Studio",
+    category: "3D Web & Creative Agency",
+    image: "/themes/3d.png",
+    previewUrl: "https://nj-works.vercel.app/",
+    description:
+      "Futuristic dark-canvas 3D particle and WebGL agency theme built for interactive portfolios, smooth 60fps animations, and high-tech studio showcases.",
+    highlights: ["3D Particle UI", "60FPS Motion", "Agency Portfolio"],
+  },
+  {
+    slug: "seabud-restaurant",
+    title: "Seabud — Restaurant & Dining Experience",
+    category: "Restaurant & Hospitality",
+    image: "/themes/resturant.png",
+    previewUrl: "https://resturant-in.netlify.app/",
+    description:
+      "Appetizing restaurant and cafe theme featuring table reservations, curated menu categories, working hours, and rich culinary photography.",
+    highlights: ["Table Reservation", "Digital Menu", "Opening Hours"],
+  },
+  {
+    slug: "dhrish-jewellery-store",
+    title: "Dhrish — Gold & Diamonds Jewellery Store",
+    category: "Jewellery & E-Commerce",
+    image: "/themes/jewllery.png",
+    previewUrl: "https://ecommerce-jewellery-in.netlify.app/",
+    description:
+      "Opulent luxury jewellery and gold storefront theme designed for bridal collections, catalog browsing, and instant WhatsApp product enquiries.",
+    highlights: ["Luxury Editorial", "Collection Grid", "WhatsApp Orders"],
+  },
 ];
 
 export const TESTIMONIALS: TestimonialItem[] = [

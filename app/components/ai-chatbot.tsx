@@ -84,6 +84,7 @@ export function AiChatbot({
   const listRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const msgCounterRef = useRef(1);
+  const chatSessionRef = useRef(0);
 
   useEffect(() => {
     if (isOpen) {
@@ -129,6 +130,8 @@ export function AiChatbot({
     setLoading(true);
     requestAnimationFrame(() => inputRef.current?.focus());
 
+    const sessionId = chatSessionRef.current;
+
     try {
       const payloadMessages = nextMessages.map((m) => ({
         role: m.role,
@@ -138,26 +141,84 @@ export function AiChatbot({
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: payloadMessages }),
+        body: JSON.stringify({ messages: payloadMessages, stream: true }),
       });
 
-      const data = (await res.json()) as { reply?: string; error?: string };
+      const contentType = res.headers.get("content-type") ?? "";
+      if (res.ok && res.body && !contentType.includes("application/json")) {
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        const assistantId = `assistant-${msgCounterRef.current++}`;
+        let created = false;
 
-      const replyText =
-        res.ok && data.reply
-          ? data.reply
-          : data.error ||
-            "Sorry, I couldn't respond right now. You can reach us on WhatsApp (+91 94955 47850) or zywebsstudio@gmail.com.";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (chatSessionRef.current !== sessionId) {
+            reader.cancel().catch(() => {});
+            return;
+          }
 
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `assistant-${msgCounterRef.current++}`,
-          role: "assistant",
-          content: replyText,
-        },
-      ]);
+          const chunk = decoder.decode(value, { stream: true });
+          if (!chunk) continue;
+
+          if (!created) {
+            created = true;
+            setLoading(false);
+            setMessages((prev) => [
+              ...prev,
+              { id: assistantId, role: "assistant", content: chunk },
+            ]);
+          } else {
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantId ? { ...m, content: m.content + chunk } : m
+              )
+            );
+          }
+        }
+
+        const tail = decoder.decode();
+        if (tail && created && chatSessionRef.current === sessionId) {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId ? { ...m, content: m.content + tail } : m
+            )
+          );
+        }
+
+        if (!created && chatSessionRef.current === sessionId) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: assistantId,
+              role: "assistant",
+              content:
+                "Sorry, I couldn't respond right now. You can reach us on WhatsApp (+91 94955 47850) or zywebsstudio@gmail.com.",
+            },
+          ]);
+        }
+      } else {
+        const data = (await res.json()) as { reply?: string; error?: string };
+        if (chatSessionRef.current !== sessionId) return;
+
+        const replyText =
+          res.ok && data.reply
+            ? data.reply
+            : data.error ||
+              "Sorry, I couldn't respond right now. You can reach us on WhatsApp (+91 94955 47850) or zywebsstudio@gmail.com.";
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `assistant-${msgCounterRef.current++}`,
+            role: "assistant",
+            content: replyText,
+          },
+        ]);
+      }
     } catch {
+      if (chatSessionRef.current !== sessionId) return;
       setMessages((prev) => [
         ...prev,
         {
@@ -168,12 +229,15 @@ export function AiChatbot({
         },
       ]);
     } finally {
-      setLoading(false);
-      requestAnimationFrame(() => inputRef.current?.focus());
+      if (chatSessionRef.current === sessionId) {
+        setLoading(false);
+        requestAnimationFrame(() => inputRef.current?.focus());
+      }
     }
   };
 
   const handleNewChat = () => {
+    chatSessionRef.current += 1;
     setMessages([]);
     setInput("");
     setLoading(false);
@@ -186,7 +250,7 @@ export function AiChatbot({
       {isOpen && (
         <section
           aria-label="ZY AI Assistant"
-          className="mb-2 w-[82vw] max-w-[360px] sm:w-[390px] sm:max-w-none h-[min(500px,calc(100dvh-5.5rem))] sm:h-[min(530px,calc(100dvh-6.5rem))] rounded-xl border border-black/[0.08] bg-[#f7f8f8] shadow-[0_18px_50px_rgba(0,0,0,0.14)] overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-2 duration-200"
+          className="mb-2 w-[90vw] sm:w-[390px] h-[calc((100dvh-4rem)*0.9)] sm:h-[min(530px,calc(100dvh-6.5rem))] rounded-xl border border-black/[0.08] bg-[#f7f8f8] shadow-[0_18px_50px_rgba(0,0,0,0.14)] overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-2 duration-200"
         >
           {/* Minimal Header: Left "ZY AI" text, Right "+" & "×" */}
           <div className="px-4 pt-3 pb-2 border-b border-black/[0.06] bg-white/70 backdrop-blur-sm flex items-center justify-between gap-2 shrink-0">

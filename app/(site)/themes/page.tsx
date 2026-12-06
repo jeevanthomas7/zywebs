@@ -100,7 +100,7 @@ export default function ThemesPage() {
               className="group flex flex-col rounded-2xl border border-black/10 bg-[#fafafa] overflow-hidden shadow-sm hover:border-[#059669]/45 transition-all duration-300"
             >
               {/* Browser Mockup Frame */}
-              <div className="bg-neutral-900/5 p-3 sm:p-4 border-b border-black/8">
+              <div className="bg-neutral-900/5 p-1 sm:p-2 border-b border-black/8">
                 <div className="rounded-xl overflow-hidden border border-black/10 bg-white shadow-sm">
                   <div className="flex items-center justify-between gap-2 px-3 py-2 bg-neutral-100 border-b border-black/8">
                     <div className="flex items-center gap-1.5">
@@ -120,13 +120,13 @@ export default function ThemesPage() {
                     href={theme.previewUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-100 block"
+                    className="relative aspect-[14/8] w-full overflow-hidden bg-neutral-100 block"
                   >
                     <img
                       src={theme.image}
                       alt={`${theme.title} mockup preview`}
                       loading="lazy"
-                      className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-105"
+                      className="h-full w-full object-contain object-top transition-transform duration-700 ease-out group-hover:scale-105"
                     />
                   </a>
                 </div>

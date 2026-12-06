@@ -53,7 +53,7 @@ export function Work() {
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-lg sm:text-xl lg:text-2xl font-normal text-black tracking-tight truncate group-hover:text-[#059669] transition-colors min-w-0 pr-1">
+                  <h3 className="text-[19px] sm:text-xl lg:text-2xl font-normal text-black tracking-tight truncate group-hover:text-[#059669] transition-colors min-w-0 pr-1">
                     <a
                       href={item.url}
                       target="_blank"

@@ -97,6 +97,21 @@
       "title": "Warrior Tattoo Studio — Art & Bookings",
       "category": "Tattoo Art & Studio",
       "previewUrl": "https://warrior-tattoo-studio.vercel.app/"
+    },
+    {
+      "title": "NJ Works — 3D Interactive Studio",
+      "category": "3D Web & Creative Agency",
+      "previewUrl": "https://nj-works.vercel.app/"
+    },
+    {
+      "title": "Seabud — Restaurant & Dining Experience",
+      "category": "Restaurant & Hospitality",
+      "previewUrl": "https://resturant-in.netlify.app/"
+    },
+    {
+      "title": "Dhrish — Gold & Diamonds Jewellery Store",
+      "category": "Jewellery & E-Commerce",
+      "previewUrl": "https://ecommerce-jewellery-in.netlify.app/"
     }
   ],
   "technologies": [
@@ -125,7 +140,7 @@
     },
     {
       "question": "Do you build custom websites or offer ready-made themes?",
-      "answer": "Both! We build 100% custom websites tailored to your brand, and we also offer 7 ready-to-launch industry themes on /themes that we customize with your branding, domain, and SEO."
+      "answer": "Both! We build 100% custom websites tailored to your brand, and we also offer 10 ready-to-launch industry themes on /themes that we customize with your branding, domain, and SEO."
     },
     {
       "question": "Are websites mobile-friendly and SEO-optimized?",
