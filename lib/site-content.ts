@@ -69,6 +69,16 @@ export const THEMES: ThemeItem[] = [
     highlights: ["Service Menu", "Lookbook Gallery", "Booking CTA"],
   },
 
+    {
+    slug: "tours-and-travels",
+    title: "Tours & Travels — Curated Global Journeys",
+    category: "Travel & Tourism",
+    image: "/themes/tours.png",
+    previewUrl: "https://tours-and-travelss.vercel.app/",
+    description:
+      "Immersive travel agency website theme designed for bespoke tour packages, destination highlights, and quick trip inquiry leads.",
+    highlights: ["Tour Packages", "Destination Showcase", "Lead Capture"],
+  },
 
    {
     slug: "hardware-curtains-store",
@@ -82,26 +92,8 @@ export const THEMES: ThemeItem[] = [
   },
 
 
-   {
-    slug: "tours-and-travels",
-    title: "Tours & Travels — Curated Global Journeys",
-    category: "Travel & Tourism",
-    image: "/themes/tours.png",
-    previewUrl: "https://tours-and-travelss.vercel.app/",
-    description:
-      "Immersive travel agency website theme designed for bespoke tour packages, destination highlights, and quick trip inquiry leads.",
-    highlights: ["Tour Packages", "Destination Showcase", "Lead Capture"],
-  },
-  {
-    slug: "arcadia-castle",
-    title: "Arcadia Castle — Multi-Category Enterprise",
-    category: "Multi-Category Business",
-    image: "/themes/arcadia(multicategory).png",
-    previewUrl: "https://arcadia-castle.vercel.app/",
-    description:
-      "Editorial multi-division corporate and brand showcase theme with luxury typography, curated sections, and interactive division directories.",
-    highlights: ["Multi-Division Layout", "Luxury Editorial UI", "SEO Ready"],
-  },
+ 
+ 
  
    {
     slug: "modern-dental-clinic",
@@ -115,16 +107,7 @@ export const THEMES: ThemeItem[] = [
   },
  
  
-  {
-    slug: "sentrix-cctv-security",
-    title: "Sentrix Security — CCTV & Surveillance",
-    category: "Security & Surveillance",
-    image: "/themes/cctv.png",
-    previewUrl: "https://cctv-theme.vercel.app/",
-    description:
-      "Conversion-focused service website for CCTV installation, IP surveillance systems, and smart monitoring quote requests.",
-    highlights: ["Service Breakdown", "Quote Form", "Trust Signals"],
-  },
+ 
  
   {
     slug: "warrior-tattoo-studio",
@@ -146,26 +129,7 @@ export const THEMES: ThemeItem[] = [
       "Futuristic dark-canvas 3D particle and WebGL agency theme built for interactive portfolios, smooth 60fps animations, and high-tech studio showcases.",
     highlights: ["3D Particle UI", "60FPS Motion", "Agency Portfolio"],
   },
-  {
-    slug: "seabud-restaurant",
-    title: "Seabud — Restaurant & Dining Experience",
-    category: "Restaurant & Hospitality",
-    image: "/themes/resturant.png",
-    previewUrl: "https://resturant-in.netlify.app/",
-    description:
-      "Appetizing restaurant and cafe theme featuring table reservations, curated menu categories, working hours, and rich culinary photography.",
-    highlights: ["Table Reservation", "Digital Menu", "Opening Hours"],
-  },
-  {
-    slug: "dhrish-jewellery-store",
-    title: "Dhrish — Gold & Diamonds Jewellery Store",
-    category: "Jewellery & E-Commerce",
-    image: "/themes/jewllery.png",
-    previewUrl: "https://ecommerce-jewellery-in.netlify.app/",
-    description:
-      "Opulent luxury jewellery and gold storefront theme designed for bridal collections, catalog browsing, and instant WhatsApp product enquiries.",
-    highlights: ["Luxury Editorial", "Collection Grid", "WhatsApp Orders"],
-  },
+ 
 ];
 
 export const TESTIMONIALS: TestimonialItem[] = [

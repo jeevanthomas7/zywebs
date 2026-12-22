@@ -63,11 +63,7 @@
   ],
   "themesPage": "/themes",
   "themes": [
-    {
-      "title": "Arcadia Castle — Multi-Category Enterprise",
-      "category": "Multi-Category Business",
-      "previewUrl": "https://arcadia-castle.vercel.app/"
-    },
+ 
     {
       "title": "Hardware, Curtains & Home Living Store",
       "category": "Retail & Building Supplies",
@@ -83,11 +79,7 @@
       "category": "Travel & Tourism",
       "previewUrl": "https://tours-and-travelss.vercel.app/"
     },
-    {
-      "title": "Sentrix Security — CCTV & Surveillance",
-      "category": "Security & Surveillance",
-      "previewUrl": "https://cctv-theme.vercel.app/"
-    },
+   
     {
       "title": "Modern Dental Clinic & Aesthetic Care",
       "category": "Healthcare & Dental",
@@ -102,17 +94,8 @@
       "title": "NJ Works — 3D Interactive Studio",
       "category": "3D Web & Creative Agency",
       "previewUrl": "https://nj-works.vercel.app/"
-    },
-    {
-      "title": "Seabud — Restaurant & Dining Experience",
-      "category": "Restaurant & Hospitality",
-      "previewUrl": "https://resturant-in.netlify.app/"
-    },
-    {
-      "title": "Dhrish — Gold & Diamonds Jewellery Store",
-      "category": "Jewellery & E-Commerce",
-      "previewUrl": "https://ecommerce-jewellery-in.netlify.app/"
     }
+   
   ],
   "technologies": [
     "Next.js",
